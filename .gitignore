@@ -1,0 +1,9 @@
+.env
+.env.*
+.aws-sam/
+node_modules/
+__pycache__/
+.pytest_cache/
+*.pyc
+dist/
+.claude/settings.local.json
