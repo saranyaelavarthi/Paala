@@ -1,0 +1,62 @@
+import pytest
+
+from backend.advice import AdviceNotFound, get_advice, load_rules
+
+HEADER = "crop,stage,advice_hi,advice_en,source_url\n"
+
+
+def write(tmp_path, body, header=HEADER):
+    p = tmp_path / "advice.csv"
+    p.write_text(header + body, encoding="utf-8")
+    return p
+
+
+def test_lookup_is_case_insensitive(tmp_path):
+    rules = load_rules(write(tmp_path, "potato,emergence,हिंदी,english,https://example.org\n"))
+    a = get_advice("Potato", " Emergence ", rules)
+    assert a.advice_en == "english" and a.advice_hi == "हिंदी"
+    assert a.verified
+
+
+def test_unverified_rows_are_flagged(tmp_path):
+    rules = load_rules(write(tmp_path, "potato,emergence,h,e,source: TO VERIFY\n"))
+    assert not get_advice("potato", "emergence", rules).verified
+
+
+def test_missing_pair_raises(tmp_path):
+    rules = load_rules(write(tmp_path, "potato,emergence,h,e,x\n"))
+    with pytest.raises(AdviceNotFound):
+        get_advice("wheat", "emergence", rules)
+
+
+def test_missing_column_raises(tmp_path):
+    with pytest.raises(ValueError):
+        load_rules(write(tmp_path, "potato,emergence,h,e\n", header="crop,stage,advice_hi,advice_en\n"))
+
+
+def test_duplicate_row_raises(tmp_path):
+    with pytest.raises(ValueError):
+        load_rules(write(tmp_path, "potato,emergence,h,e,x\nPotato,Emergence,h,e,x\n"))
+
+
+# Checks on the real rules/advice.csv
+
+def test_real_file_has_mustard_and_potato_with_hindi():
+    rules = load_rules()
+    crops = {crop for crop, _ in rules}
+    assert {"mustard", "potato"} <= crops
+    for a in rules.values():
+        assert a.advice_hi and a.advice_en and a.source_url
+
+
+def test_flowering_mustard_never_says_irrigate():
+    a = get_advice("mustard", "flowering")
+    assert "do not irrigate" in a.advice_en.lower()
+    assert "सिंचाई न करें" in a.advice_hi
+
+
+def test_potato_advice_includes_light_irrigation():
+    for (crop, _), a in load_rules().items():
+        if crop == "potato":
+            assert "light irrigation" in a.advice_en.lower()
+            assert "हल्की सिंचाई" in a.advice_hi
