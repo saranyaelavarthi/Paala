@@ -1,15 +1,15 @@
 # Summary (Dec 17 2026)
 
-1. Backend, SAM stack and replay were done before this run. `python -m pytest -q`: 77 passed.
-2. New: `frontend/` (Vite, React, TypeScript, Tailwind 3, hash routes). `npm test`: 4 passed. `npm run build` passes.
-3. Farmer screens: register (private link shown once, WhatsApp share, token in localStorage), tonight's alert, morning check.
-4. Hindi first with English toggle. Strings are in `frontend/src/i18n/hi.json` and `en.json` (drafts, need a native reader).
-5. Volunteer mode: `/app` lists many fields saved in one browser.
-6. Landing page with SVG night hero (reduced-motion safe), replay table with misses, AWS list and limits.
-7. `VITE_MOCK=1` (or no `VITE_API_URL`) shows demo data. Set `VITE_API_URL` for the real API.
-8. Not done: deploy, push, real AWS tests. The morning answer endpoint is written but not deployed.
-9. Check before sharing: every advice source is `TO VERIFY`, the Meghdoot line is from memory, and the UI was not checked in a real browser.
-10. Next: read `DEPLOY.md`, look at the app with `npm run dev`, then tell me when to deploy or push.
+1. Works: frost score, advice lookup, replay, 8 Lambdas and a Step Functions flow (tested with faked AWS). 114 backend tests pass.
+2. Works: React app (Hindi first, English toggle), landing page with night hero, volunteer field list, `#/demo` walkthrough. 9 frontend tests pass, build passes.
+3. Works: `sam validate --lint` and `sam build` pass. `scripts/seed_demo.py` has a dry run.
+4. Mocked: the app shows sample data unless `VITE_API_URL` is set. Alert advice in the mock is copied from the advice table.
+5. Needs AWS: nothing is deployed. Polly voice (Kajal, neural, hi-IN), the `SendTaskSuccess` permission and the 17:00 schedule are untested on real AWS.
+6. Needs AWS: after deploy set `AllowedOrigin` to the Amplify URL, or the browser blocks API calls (see `DEPLOY.md`).
+7. Decision for you: the README "Tools" line about Claude Code. Keep, reword or remove.
+8. Decision for you: potato `source_url` is still TO VERIFY (ICAR abstract only). Mustard pod uses a source about general frost, so please check it.
+9. Decision for you: Hindi text and the Meghdoot line on the landing page need a check. UI not seen in a real browser or with a screen reader.
+10. Next: read `DEPLOY.md`, then tell me when to deploy or push. Nothing was pushed.
 
 # Notes
 
@@ -242,3 +242,4 @@ Needs `X-Field-Token`. Returns tonight's alert, or `"alert": null` if there is n
 - 7. `sam validate --lint` and `sam build` both pass (run from Windows PowerShell). advice.csv is packaged in each function. No fixes needed.
 - 8. DEPLOY.md rewritten: PowerShell steps, guided answers, where to read ApiUrl, VITE_API_URL, Amplify monorepo setup, setting AllowedOrigin, seed_demo.py, cleanup. Nothing run.
 - 9. README.md written (pitch, Mermaid diagram, AWS table, replay table with evidence labels and misses, advice sources, privacy, limits, local run). **Needs your approval: the "Tools" section** says "Claude Code was used as a coding assistant; design, data, rules and testing decisions are my own." Remove or reword it if you do not want it. Also check that the line "decisions are my own" is true for you before it goes public.
+- 10. Final: all tests and build pass. Summary at the top of this file.
