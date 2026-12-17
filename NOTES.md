@@ -212,9 +212,16 @@ Needs `X-Field-Token`. Returns tonight's alert, or `"alert": null` if there is n
 - Task 10: no failures to fix. Summary added at the top.
 - Step 11: `POST /alerts/{field_id}/morning` (token needed, answer yes/no/not_sure) stored on the alert as `morning_answer`; morning screen now calls it. 80 backend tests, 5 frontend tests pass.
 - Step 12: hero restyled from `design/hero-reference.dc.html` (only its style and script were read): added lamp, temperature curve with frost line, alert/reply/morning card with voice wave, twinkling stars. CSS animations switch off under prefers-reduced-motion. 6 frontend tests pass, build passes. Not checked in a real browser.
+- Step 13: new `candidate_source` column in `rules/advice.csv` (and the packaged copy). `source_url` is still `TO VERIFY` on every row. Candidates are weak matches, see Blockers. 80 tests pass.
 
 ## Blockers
 
 - All Hindi text in the app is a first draft and needs a native speaker.
 - The mock alert uses advice text copied from `rules/advice.csv`, with its `TO VERIFY` source.
 - The Meghdoot line on the landing page is from memory (district-level advisory app). Check it before showing it to anyone.
+- Candidate sources (web search, nothing opened and read in full, none checked by you):
+  - potato (all 4 stages): ICAR Indian Farming, "Frosting Effect on Potato and its management" (epubs.icar.org.in). The search snippet says furrow irrigation protects potato from frost. It does not say "light, in the evening", and it covers no stage.
+  - potato tuber_bulking smoke: ICAR-IIMR January 2025 agro-advisory. It is about maize, not potato.
+  - mustard seedling and vegetative: GBPUAT US Nagar agromet bulletin, 16 Jan 2026 (a state university). It says light irrigation for cold waves, but it is general and not a mustard-seedling rule.
+  - mustard flowering ("do not irrigate") and mustard pod: **no official source found.** The only mustard hint was a news quote from the Bharatpur ICAR centre director, "improper irrigation could harm", which is not a rule. Do not treat these two rows as sourced.
+  - PAU: general frost advice (light irrigation, covers, smoke in orchards) in a Jan 2026 bulletin, but nothing for potato or mustard, so it is not used.
