@@ -43,7 +43,6 @@ def handler(event, context):
     item = {
         "field_id": str(uuid.uuid4()),
         "token_hash": hash_token(token),
-        "name": str(body.get("name", "")).strip(),
         "district": str(body.get("district", "")).strip(),
         "lat": float(body["lat"]),
         "lon": float(body["lon"]),

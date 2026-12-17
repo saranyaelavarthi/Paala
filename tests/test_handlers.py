@@ -13,7 +13,7 @@ from weather import IST
 
 TOKEN = "secret-token-f1"
 FIELD = {"field_id": "f1", "lat": 29.58, "lon": 74.32,
-         "crop": "mustard", "stage": "flowering", "district": "hanumangarh", "name": ""}
+         "crop": "mustard", "stage": "flowering", "district": "hanumangarh"}
 
 
 def api_event(body, field_id=None, token=TOKEN):
@@ -271,3 +271,11 @@ def test_morning_check_keeps_existing_reply(aws):
                           None, fetch=fetch)
     item = aws["alerts"].get_item(Key={"field_id": "f1", "alert_date": "2023-01-16"})["Item"]
     assert item["reply"] == "covered" and item["observed_level"] == "low"
+
+
+def test_register_field_does_not_store_name(aws):
+    resp = register_field.handler(api_event(
+        {"name": "Ravi", "district": "jalandhar", "lat": 31.33, "lon": 75.58, "crop": "potato",
+         "stage": "emergence"}, token=None), None)
+    item = aws["fields"].get_item(Key={"field_id": body_of(resp)["field_id"]})["Item"]
+    assert "name" not in item and item["district"] == "jalandhar"

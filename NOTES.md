@@ -160,7 +160,7 @@ Not done / to check on first deploy:
 - The token hash is removed before field data goes into Step Functions, so it never appears in
   workflow history or logs.
 - API Gateway throttling: 10 requests/s, bursts of 20, across the whole `prod` stage.
-- Optional fields still kept: `name` and `district`. Both are free text and neither is required.
+- Only optional field kept: `district` (free text). The `name` field was removed.
 
 ## Delivery: `GET /fields/{field_id}/alert`
 
