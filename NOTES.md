@@ -184,3 +184,16 @@ Needs `X-Field-Token`. Returns tonight's alert, or `"alert": null` if there is n
   link is long. It's only in the API response for the app to play.
 - Task tokens and token hashes are never returned.
 - No SMS.
+
+## Progress log
+
+- Task 1: name field already removed from the backend (only `district` kept). Nothing to change.
+- Task 3: `frontend/` scaffolded (Vite, React, TypeScript, Tailwind 3, React Router with hash routes).
+- Task 4: farmer screens in Hindi with English toggle. `VITE_MOCK=1` (or no `VITE_API_URL`) uses sample data.
+  Set `VITE_API_URL` to the API base later (see `frontend/env.example`).
+
+## Blockers
+
+- The backend has no endpoint for the morning yes/no/not sure answer. The screen keeps it on the phone only.
+- All Hindi text in the app is a first draft and needs a native speaker.
+- The mock alert uses advice text copied from `rules/advice.csv`, with its `TO VERIFY` source.

@@ -1,0 +1,112 @@
+import type { SavedField } from './store'
+
+export type Alert = {
+  risk: { score: number; level: 'high' | 'medium' | 'low' }
+  advice_hi: string
+  advice_en: string
+  source_url: string
+  advice_verified: boolean
+  audio_url?: string | null
+  status: string
+  reply: string | null
+}
+export type TonightResponse = {
+  field_id: string
+  alert_date: string
+  alert: Alert | null
+  share?: { text: string; whatsapp_url: string }
+}
+export type RegisterInput = { lat: number; lon: number; crop: string; stage: string; district: string }
+export type Choice = 'irrigated' | 'covered' | 'skipped'
+
+export class ApiError extends Error {
+  constructor(public status: number, message: string) {
+    super(message)
+  }
+}
+
+const env = import.meta.env
+export const isMock = (): boolean => env.VITE_MOCK === '1' || !env.VITE_API_URL
+
+// ---- mock (sample data; advice text is copied from rules/advice.csv) ----
+const MOCK_ADVICE: Record<string, { hi: string; en: string }> = {
+  'mustard/flowering': {
+    hi: 'आज रात पाला पड़ने की संभावना है। फूल वाली सरसों में सिंचाई न करें। आधी रात के आसपास खेत की मेड़ पर, हवा की दिशा से, हल्का धुआँ करें।',
+    en: 'Frost is likely tonight. Do not irrigate the flowering crop. Around midnight, make light smoke on the upwind edge of the field.',
+  },
+  'potato/tuber_bulking': {
+    hi: 'आज रात पाला पड़ने की संभावना है। शाम को हल्की सिंचाई करें। आधी रात के आसपास खेत की मेड़ पर हल्का धुआँ करें।',
+    en: 'Frost is likely tonight. Give a light irrigation this evening. Around midnight, make light smoke on the edge of the field.',
+  },
+}
+
+function mockTonight(f: SavedField): TonightResponse {
+  const a = MOCK_ADVICE[`${f.crop}/${f.stage}`] ?? MOCK_ADVICE['mustard/flowering']
+  const reply = localStorage.getItem(`paala.mock.reply.${f.field_id}`)
+  return {
+    field_id: f.field_id,
+    alert_date: new Date().toISOString().slice(0, 10),
+    alert: {
+      risk: { score: 75, level: 'high' },
+      advice_hi: a.hi,
+      advice_en: a.en,
+      source_url: 'source: TO VERIFY',
+      advice_verified: false,
+      audio_url: null,
+      status: reply ? 'replied' : 'sent',
+      reply,
+    },
+    share: { text: `${a.hi}\n${a.en}`, whatsapp_url: `https://wa.me/?text=${encodeURIComponent(a.hi)}` },
+  }
+}
+
+const wait = (ms = 250) => new Promise((r) => setTimeout(r, ms))
+
+// ---- real API ----
+async function call<T>(path: string, init: RequestInit & { token?: string } = {}): Promise<T> {
+  const base = String(env.VITE_API_URL).replace(/\/$/, '')
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' }
+  if (init.token) headers['X-Field-Token'] = init.token
+  const r = await fetch(base + path, { ...init, headers })
+  const data = await r.json().catch(() => ({}))
+  if (!r.ok) throw new ApiError(r.status, data.error || r.statusText)
+  return data as T
+}
+
+export async function registerField(input: RegisterInput): Promise<{ field_id: string; token: string }> {
+  if (isMock()) {
+    await wait()
+    return { field_id: crypto.randomUUID(), token: Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('') }
+  }
+  return call('/fields', { method: 'POST', body: JSON.stringify(input) })
+}
+
+export async function getTonight(f: SavedField): Promise<TonightResponse> {
+  if (isMock()) {
+    await wait()
+    return mockTonight(f)
+  }
+  return call(`/fields/${f.field_id}/alert`, { token: f.token })
+}
+
+export async function sendReply(f: SavedField, choice: Choice, alertDate?: string): Promise<void> {
+  if (isMock()) {
+    await wait()
+    localStorage.setItem(`paala.mock.reply.${f.field_id}`, choice)
+    return
+  }
+  await call(`/alerts/${f.field_id}/reply`, {
+    method: 'POST',
+    token: f.token,
+    body: JSON.stringify({ choice, alert_date: alertDate }),
+  })
+}
+
+// The backend has no morning-answer endpoint yet, so this is kept on the phone.
+export type Morning = 'yes' | 'no' | 'unsure'
+export function saveMorning(f: SavedField, answer: Morning, date: string): void {
+  localStorage.setItem(`paala.morning.${f.field_id}.${date}`, answer)
+}
+export function loadMorning(f: SavedField, date: string): Morning | null {
+  return localStorage.getItem(`paala.morning.${f.field_id}.${date}`) as Morning | null
+}
