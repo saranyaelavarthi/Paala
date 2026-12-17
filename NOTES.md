@@ -11,7 +11,7 @@
 | Advice lookup | `backend/advice.py` | Done |
 | Replay | `backend/replay.py` | Done. `python -m backend.replay` |
 
-Tests: `python -m pytest -q` gives 28 passed.
+Tests: `python -m pip install -r requirements-dev.txt`, then `python -m pytest -q` gives 57 passed.
 
 ## Data
 
@@ -79,4 +79,58 @@ How to read this honestly:
    (Bharatpur most of all).
 3. For a fair test, score with Open-Meteo's *historical forecast* API (what was forecast
    that afternoon) and check it against observed values.
-4. Then build the SAM / Lambda handler that calls `frost_score` + `get_advice`.
+4. Day 2 work is below.
+
+## Day 2: AWS stack (built locally, NOT deployed)
+
+`sam validate --lint` passed and `sam build` passed (SAM CLI 1.175.0, Windows, no container).
+**Nothing is deployed.** No `sam deploy` was run, and no AWS command that creates resources.
+
+How one alert night runs:
+
+```
+EventBridge Scheduler 17:00 Asia/Kolkata -> FrostCheckFunction
+  for each field: Open-Meteo forecast, 18:00-07:00 -> frost_score
+  if medium/high: start Step Functions run "<field_id>-<date>" (one per field per night)
+
+Step Functions (statemachine/frost_alert.asl.json)
+  SendAlert     Polly hi-IN voice note -> S3, alert + task token saved to AlertsTable,
+                waits for the reply until 21:00
+  SendReminder  only if no reply by 21:00: new task token, same voice note, waits until 06:30
+  NoReply       if still no reply: reply = "none"
+  WaitForMorning until 06:30 IST
+  MorningCheck  stores last night's model weather + score next to the reply
+```
+
+| Part | Where |
+|---|---|
+| Template / config | `template.yaml`, `samconfig.toml` (stack `paala`, region ap-south-1) |
+| Tables | `FieldsTable` (key `field_id`), `AlertsTable` (keys `field_id` + `alert_date`) |
+| Voice notes | `AudioBucket`, private, files deleted after 30 days, shared by a 24 h presigned link |
+| API | `POST /fields` (register), `POST /alerts/{field_id}/reply` (body `{"choice": "irrigated" \| "covered" \| "skipped"}`) |
+| Handlers | `backend/handlers/` (register_field, frost_check, send_alert, reply, morning_check) |
+| Forecast | `backend/weather.py` |
+
+Tests fake every AWS call. DynamoDB and S3 use moto. Polly and Step Functions use botocore's
+Stubber, which also checks the parameters we send. No test reaches AWS or the internet.
+
+Choices worth knowing:
+- Registering a field is refused unless `rules/advice.csv` has a row for that crop and stage,
+  so every alert has advice from the CSV.
+- The reminder reuses the 17:00 voice note, so there is no new text that isn't from the CSV.
+- Wait times are worked out by frost_check and passed into the workflow. A run started late
+  (after 21:00) still gets at least 60 s to reply.
+- Live scoring uses night hours (18:00-07:00). The replay used whole-day values, so live
+  scores can differ a little from replay scores.
+
+Not done / to check on first deploy:
+- **Nothing reaches the farmer yet.** The voice note link is saved and returned, but no
+  SMS/WhatsApp/call channel is built.
+- **The API has no login.** Anyone with the URL can register fields or reply. Add auth (API key
+  or Cognito) before real farmers use it. Phone numbers are personal data.
+- Polly voice `Kajal` with the neural engine for hi-IN in ap-south-1 is assumed. It is a template
+  parameter (`PollyVoice`, `PollyEngine`) if it needs to change.
+- `states:SendTaskSuccess` is scoped to the state machine ARN. Confirm it works on first deploy.
+- `CodeUri: .` packages the whole repo (152 KB now, so `rules/advice.csv` is included). Once
+  `frontend/` has `node_modules`, move the Lambda code to its own folder first.
+- Not tested against real AWS. `sam local invoke` needs Docker, which isn't installed.
