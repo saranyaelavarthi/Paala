@@ -1,37 +1,104 @@
-# Deploy (not done yet)
+# Deploy (nothing here has been run)
 
-Nothing here has been run. Run each step yourself, in order.
+Run each step yourself, in order, in Windows PowerShell. Folder: `C:\Users\sridh\code\paala`.
+Region for everything: `ap-south-1` (Mumbai).
 
-## Backend (region ap-south-1)
+## 0. Before you start
 
-```
+```powershell
+cd C:\Users\sridh\code\paala
+aws sts get-caller-identity      # shows which AWS account you are in; check it is the right one
 python -m pytest -q
+cd frontend; npm install; npm test; npm run build; cd ..
+```
+
+## 1. Deploy the backend
+
+```powershell
 sam validate --lint
 sam build
-sam deploy --guided      # first time; later: sam deploy
+sam deploy --guided
 ```
 
-After deploy, note the API URL from the stack outputs (stage `prod`).
-Check on first deploy: Polly voice `Kajal` (neural) for hi-IN, and `states:SendTaskSuccess` permission.
+Answers for `sam deploy --guided`:
 
-## Frontend
+| Question | Answer |
+|---|---|
+| Stack Name | `paala` |
+| AWS Region | `ap-south-1` |
+| Parameter PollyVoice | `Kajal` (press Enter) |
+| Parameter PollyEngine | `neural` (press Enter) |
+| Parameter AllowedOrigin | press Enter for now (`http://localhost:5173`); you set it in step 4 |
+| Confirm changes before deploy | `Y` (you can read the change set first) |
+| Allow SAM CLI IAM role creation | `Y` |
+| Disable rollback | `N` |
+| Save arguments to samconfig.toml | `Y` |
 
+Later deploys: `sam build; sam deploy`.
+
+## 2. Find the API URL
+
+At the end of the deploy, the `Outputs` table shows `ApiUrl`. To see it again:
+
+```powershell
+aws cloudformation describe-stacks --stack-name paala --region ap-south-1 --query "Stacks[0].Outputs"
 ```
+
+It looks like `https://<id>.execute-api.ap-south-1.amazonaws.com/prod`. Copy the `ApiUrl` value (no slash at the end).
+
+## 3. Build the frontend against the API
+
+```powershell
 cd frontend
-npm install
-npm test
-echo VITE_API_URL=https://<api-id>.execute-api.ap-south-1.amazonaws.com/prod > .env.production.local
+Set-Content -Path .env.production.local -Value "VITE_API_URL=<ApiUrl value>"
 npm run build
+cd ..
 ```
 
-Host `frontend/dist` on Amplify (manual deploy, or connect the repo with app root `frontend`,
-build command `npm run build`, output `dist`). Set `VITE_API_URL` as an Amplify environment variable.
-The app uses hash routes, so no rewrite rules are needed. The API already allows any origin (CORS `*`).
+`.env.production.local` stays on your machine and is not committed. Leave `VITE_MOCK` unset.
+With no `VITE_API_URL` the app shows sample data.
 
-Leave `VITE_MOCK` unset in production. With no `VITE_API_URL`, the app shows demo data.
+## 4. Host on Amplify and allow its URL
+
+1. AWS console, region Asia Pacific (Mumbai), then Amplify, "Create new app", "GitHub", pick the repo and branch.
+2. It is a monorepo: tick "My app is a monorepo" and set the app root to `frontend`.
+3. Build settings: build command `npm run build`, output folder `dist`.
+4. Under Environment variables add `VITE_API_URL` = the `ApiUrl` value. Save and deploy.
+5. Copy the Amplify URL (`https://main.<id>.amplifyapp.com`). The app uses hash routes, so no rewrite rules are needed.
+6. Let the API accept that site (otherwise the browser blocks the calls):
+
+```powershell
+sam deploy --parameter-overrides AllowedOrigin=https://main.<id>.amplifyapp.com
+```
+
+Use the exact URL, with no slash at the end. `sam deploy` asks to confirm the change set, then answer `y`.
+
+## 5. Create the demo fields
+
+```powershell
+$env:VITE_API_URL = "<ApiUrl value>"
+python scripts\seed_demo.py --dry-run     # prints what would be sent
+python scripts\seed_demo.py               # registers 1 potato + 2 mustard fields
+```
+
+It prints a `field_id` and `token` for each field. The token is shown once and is the farmer's private key. Open
+`<Amplify URL>/#/app/field/<field_id>?t=<token>` on a phone to save the field there.
+
+## 6. Check it works
+
+- `#/demo` on the Amplify URL walks through one night with sample data.
+- Wait for 17:00 IST or start the state machine by hand in the Step Functions console.
+- First deploy checks: Polly voice `Kajal` (neural) works for hi-IN, and the reply function may call `states:SendTaskSuccess`.
+
+## Clean up after the hackathon
+
+```powershell
+sam delete --stack-name paala --region ap-south-1
+```
+
+Delete the Amplify app in the console too. The audio bucket must be emptied first if `sam delete` complains.
 
 ## Before showing farmers
 
-- Replace every `source: TO VERIFY` in `rules/advice.csv`, then copy it to `backend/rules/advice.csv`.
+- Replace every `source: TO VERIFY` in `rules/advice.csv` (potato rows), then copy it to `backend/rules/advice.csv`.
 - Have a Hindi speaker read the advice rows and `frontend/src/i18n/hi.json`.
-- The morning-check answer is only kept on the phone until a backend endpoint exists.

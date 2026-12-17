@@ -240,3 +240,4 @@ Needs `X-Field-Token`. Returns tonight's alert, or `"alert": null` if there is n
 - 5. Demo: `/demo` route (`#/demo`) steps through one night (17:00 alert, 19:40 reply, 06:30 morning) with Next/Back, sample data only, Hindi and English. 1 new test. 111 backend, 9 frontend tests pass, build passes.
 - 6. `scripts/seed_demo.py` registers 1 potato + 2 mustard fields via POST /fields on VITE_API_URL (`--dry-run` prints only). Not run against AWS. 3 tests.
 - 7. `sam validate --lint` and `sam build` both pass (run from Windows PowerShell). advice.csv is packaged in each function. No fixes needed.
+- 8. DEPLOY.md rewritten: PowerShell steps, guided answers, where to read ApiUrl, VITE_API_URL, Amplify monorepo setup, setting AllowedOrigin, seed_demo.py, cleanup. Nothing run.
