@@ -15,6 +15,7 @@ For each district we report:
 - nights inside the window with no warning.
 """
 import csv
+import json
 import sys
 from datetime import date
 from pathlib import Path
@@ -105,8 +106,47 @@ def run(data_dir="data/jan2023", truth_csv=DEFAULT_TRUTH):
     return results, windows
 
 
-def main(data_dir="data/jan2023", truth_csv=DEFAULT_TRUTH):
-    print(format_report(*run(data_dir, truth_csv)))
+DEFAULT_JSON = Path("frontend/public/replay.json")
+
+
+def evidence_strength(evidence):
+    return "weak" if evidence.lower().startswith("weak") else "reported"
+
+
+def to_json(results, windows):
+    def days(rows):
+        return [r["date"].isoformat() for r in rows]
+
+    return {
+        "truth_label": TRUTH_LABEL,
+        "districts": {
+            name: {
+                "crop": windows[name]["crop"],
+                "window": [windows[name]["start"].isoformat(), windows[name]["end"].isoformat()],
+                "window_nights": c["window_nights"],
+                "warned_inside": days(c["warned_in_window"]),
+                "warned_outside": days(c["warned_outside_window"]),
+                "missed": days(c["window_without_warning"]),
+                "evidence": windows[name]["evidence"],
+                "evidence_strength": evidence_strength(windows[name]["evidence"]),
+                "source_url": windows[name]["source_url"],
+            }
+            for name, c in results.items()
+        },
+    }
+
+
+def write_json(results, windows, path=DEFAULT_JSON):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(to_json(results, windows), indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def main(data_dir="data/jan2023", truth_csv=DEFAULT_TRUTH, json_path=DEFAULT_JSON):
+    results, windows = run(data_dir, truth_csv)
+    print(format_report(results, windows))
+    write_json(results, windows, json_path)
+    print(f"\nwrote {json_path}")
 
 
 if __name__ == "__main__":

@@ -62,7 +62,7 @@ def test_run_uses_only_districts_with_a_window(tmp_path):
 
 def test_main_prints_report(tmp_path, capsys):
     data, truth = write_case(tmp_path)
-    main(str(data), truth)
+    main(str(data), truth, str(tmp_path / "r.json"))
     assert TRUTH_LABEL in capsys.readouterr().out
 
 
@@ -88,3 +88,13 @@ def test_real_truth_file_sources():
     assert "16 and 21 Jan" in w["jalandhar"]["evidence"]
     assert w["hanumangarh"]["source_url"].endswith("-87256")
     assert w["bharatpur"]["evidence"] == "weak evidence: photo caption only"
+
+
+def test_main_writes_json(tmp_path, capsys):
+    import json
+    data, truth = write_case(tmp_path)
+    out = tmp_path / "out" / "replay.json"
+    main(str(data), truth, str(out))
+    d = json.loads(out.read_text(encoding="utf-8"))["districts"]["x"]
+    assert d["warned_inside"] == ["2023-01-16"] and d["warned_outside"] == ["2023-01-25"]
+    assert d["missed"] == [] and d["evidence_strength"] == "reported" and d["source_url"] == "u"
