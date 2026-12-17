@@ -68,3 +68,15 @@ describe('morning answer (mock API)', () => {
     expect(localStorage.getItem(`paala.morning.f2.${day}`)).toBe('not_sure')
   })
 })
+
+describe('hero chart and card', () => {
+  it('draws the temperature curve up to now and picks the card time', async () => {
+    const { curve } = await import('./heroScene')
+    const c = curve(400)
+    expect(c.done.split(' ').length).toBeLessThan(c.all.split(' ').length)
+    expect(scene(0).cardTime).toBe('17:02')
+    expect(scene(300).cardTime).toBe('19:40')
+    expect(scene(END).cardTime).toBe('06:30')
+    expect(scene(300).lamp).toBe(true)
+  })
+})

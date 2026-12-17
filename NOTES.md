@@ -211,6 +211,7 @@ Needs `X-Field-Token`. Returns tonight's alert, or `"alert": null` if there is n
 - Task 9: `DEPLOY.md` and `README.md` written.
 - Task 10: no failures to fix. Summary added at the top.
 - Step 11: `POST /alerts/{field_id}/morning` (token needed, answer yes/no/not_sure) stored on the alert as `morning_answer`; morning screen now calls it. 80 backend tests, 5 frontend tests pass.
+- Step 12: hero restyled from `design/hero-reference.dc.html` (only its style and script were read): added lamp, temperature curve with frost line, alert/reply/morning card with voice wave, twinkling stars. CSS animations switch off under prefers-reduced-motion. 6 frontend tests pass, build passes. Not checked in a real browser.
 
 ## Blockers
 

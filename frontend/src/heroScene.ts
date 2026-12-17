@@ -42,8 +42,22 @@ export function scene(m: number) {
     frost: Math.max(0, Math.min(1, (4.2 - temp) / 2.4)),
     temp,
     clock: `${pad((total / 60) % 24)}:${pad(total % 60)}`,
+    lamp: m > 60 && m < 790,
+    cardTime: m >= 765 ? '06:30' : m >= 160 ? '19:40' : '17:02',
     stage: m >= 765 ? 'morning' : m >= 160 ? 'reply' : 'alert',
   }
 }
 
 export const STAR_POINTS = [[20, 20], [60, 50], [95, 15], [130, 45], [170, 25], [210, 60], [250, 18], [290, 42], [330, 22], [45, 90], [150, 80], [270, 85], [310, 70]]
+
+// Temperature curve for the small chart. Returns points for the whole night and for the part done so far.
+export function curve(m: number, w = 140, h = 56) {
+  const y = (v: number) => 6 + ((14 - v) / 14) * (h - 12)
+  const x = (mm: number) => (mm / END) * w
+  const all: string[] = []
+  for (let mm = 0; mm <= END; mm += 15) all.push(`${x(mm).toFixed(1)},${y(seg(TEMPS, mm)).toFixed(1)}`)
+  const done: string[] = []
+  for (let mm = 0; mm <= m; mm += 15) done.push(`${x(mm).toFixed(1)},${y(seg(TEMPS, mm)).toFixed(1)}`)
+  done.push(`${x(m).toFixed(1)},${y(seg(TEMPS, m)).toFixed(1)}`)
+  return { all: all.join(' '), done: done.join(' '), dotX: x(m), dotY: y(seg(TEMPS, m)), frostY: y(FROST_LINE), w, h }
+}

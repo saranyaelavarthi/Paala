@@ -57,5 +57,8 @@
  "heroFrost": "Past midnight the temperature nears the frost line. Frost forms on the crop.",
  "heroMorning": "Morning check: did frost damage the crop?",
  "heroHeadline": "A frost warning before the frost, in your language",
- "heroSub": "A frost warning for your field, your crop and tonight, spoken in Hindi."
+ "heroSub": "A frost warning for your field, your crop and tonight, spoken in Hindi.",
+ "heroTagAlert": "Alert",
+ "heroTagReply": "Reply",
+ "heroTagMorning": "Morning check"
 }
