@@ -1,110 +1,112 @@
-"""Replay the frost score over past daily weather and count hits, misses and false alarms.
+"""Replay the frost score over past daily weather and compare it with news-reported frost.
 
-Usage: python -m backend.replay [data_dir]
+Usage: python -m backend.replay [data_dir] [truth_csv]
 
-Ground truth: we have no field frost reports yet, so a night counts as a
-"frost night" when the recorded 2 m minimum temperature is at or below
-FROST_TRUTH_C. This is a proxy. It also comes from the same data the score
-uses, so this replay checks how the score behaves; it does not measure how
-well a forecast would have done.
+Ground truth is a NEWS-REPORTED WINDOW, not station data: Down To Earth reported
+ground frost damage in north India in mid/late January 2023. The window per
+district is in data/truth/jan2023_news_frost.csv. Articles give no exact
+nightly dates, so the window is approximate, and frost may not have hit every
+night inside it.
+
+Each weather row's date is the day of that morning's minimum temperature.
+For each district we report:
+- warnings on nights inside the window,
+- warnings on nights outside the window,
+- nights inside the window with no warning.
 """
 import csv
 import sys
-from collections import Counter
+from datetime import date
 from pathlib import Path
 
 from backend.frost import frost_score
 
-FROST_TRUTH_C = 2.0
+TRUTH_LABEL = "Truth: news-reported frost window (Down To Earth, Jan 2023), NOT station data"
+DEFAULT_TRUTH = Path("data/truth/jan2023_news_frost.csv")
 
 
-def load_days(path):
+def load_csv(path):
     with open(path, encoding="utf-8", newline="") as f:
         return list(csv.DictReader(f))
 
 
-def classify(warned, frost):
-    if warned and frost:
-        return "hit"
-    if frost:
-        return "miss"
-    if warned:
-        return "false_alarm"
-    return "correct_quiet"
+def load_windows(path=DEFAULT_TRUTH):
+    windows = {}
+    for row in load_csv(path):
+        windows[row["district"]] = {
+            "start": date.fromisoformat(row["start"]),
+            "end": date.fromisoformat(row["end"]),
+            "crop": row["crop"],
+            "evidence": row["evidence"],
+            "source_url": row["source_url"],
+        }
+    return windows
 
 
-def replay_days(days):
-    results = []
+def score_days(days):
+    out = []
     for d in days:
-        tmin = float(d["temperature_2m_min"])
         s = frost_score(
-            min_temp_c=tmin,
+            min_temp_c=float(d["temperature_2m_min"]),
             cloud_cover_pct=float(d["cloud_cover_mean"]),
             wind_kmh=float(d["wind_speed_10m_mean"]),
             dew_point_c=float(d["dew_point_2m_min"]),
         )
-        frost = tmin <= FROST_TRUTH_C
-        results.append({
-            "date": d["date"],
-            "district": d["district"],
-            "tmin": tmin,
+        out.append({
+            "date": date.fromisoformat(d["date"]),
+            "tmin": float(d["temperature_2m_min"]),
             "score": s.score,
             "level": s.level,
-            "frost_proxy": frost,
-            "outcome": classify(s.warn, frost),
+            "warn": s.warn,
         })
-    return results
+    return out
 
 
-def summarize(results):
-    c = Counter(r["outcome"] for r in results)
-    hits, misses, fa = c["hit"], c["miss"], c["false_alarm"]
+def compare(scored, window):
+    """Split scored nights by warning and by whether they fall in the news window."""
+    def inside(r):
+        return window["start"] <= r["date"] <= window["end"]
+
     return {
-        "days": len(results),
-        "hits": hits,
-        "misses": misses,
-        "false_alarms": fa,
-        "correct_quiet": c["correct_quiet"],
-        # share of frost nights we warned about
-        "hit_rate": hits / (hits + misses) if hits + misses else None,
-        # share of warnings that were not frost nights
-        "false_alarm_ratio": fa / (hits + fa) if hits + fa else None,
+        "warned_in_window": [r for r in scored if r["warn"] and inside(r)],
+        "warned_outside_window": [r for r in scored if r["warn"] and not inside(r)],
+        "window_without_warning": [r for r in scored if not r["warn"] and inside(r)],
+        "window_nights": sum(1 for r in scored if inside(r)),
     }
 
 
-def _pct(x):
-    return "n/a" if x is None else f"{x:.0%}"
+def _dates(rows):
+    return ", ".join(r["date"].strftime("%d %b") for r in rows) or "none"
 
 
-def format_report(by_district):
-    lines = [f"Frost truth (proxy): 2 m min temp <= {FROST_TRUTH_C} C", ""]
-    lines.append(f"{'district':<12} {'days':>4} {'hits':>4} {'miss':>4} {'f.a.':>4} {'quiet':>5} {'hit rate':>8} {'FAR':>5}")
-    all_results = []
-    for name, results in by_district.items():
-        all_results += results
-        s = summarize(results)
-        lines.append(f"{name:<12} {s['days']:>4} {s['hits']:>4} {s['misses']:>4} {s['false_alarms']:>4} "
-                     f"{s['correct_quiet']:>5} {_pct(s['hit_rate']):>8} {_pct(s['false_alarm_ratio']):>5}")
-    s = summarize(all_results)
-    lines.append(f"{'TOTAL':<12} {s['days']:>4} {s['hits']:>4} {s['misses']:>4} {s['false_alarms']:>4} "
-                 f"{s['correct_quiet']:>5} {_pct(s['hit_rate']):>8} {_pct(s['false_alarm_ratio']):>5}")
-    for label, key in (("Misses", "miss"), ("False alarms", "false_alarm")):
-        lines += ["", f"{label}:"]
-        rows = [r for r in all_results if r["outcome"] == key]
-        for r in rows:
-            lines.append(f"  {r['district']:<12} {r['date']}  tmin={r['tmin']:>5.1f}  score={r['score']:>3}  {r['level']}")
-        if not rows:
-            lines.append("  none")
-    return "\n".join(lines)
+def format_report(results, windows):
+    lines = [TRUTH_LABEL, ""]
+    for district, c in results.items():
+        w = windows[district]
+        lines.append(f"{district} ({w['crop']}), window {w['start']:%d %b} - {w['end']:%d %b}"
+                     f" [{c['window_nights']} nights]")
+        lines.append(f"  evidence: {w['evidence']}")
+        lines.append(f"  warnings inside window : {len(c['warned_in_window']):>2}  {_dates(c['warned_in_window'])}")
+        lines.append(f"  warnings outside window: {len(c['warned_outside_window']):>2}  {_dates(c['warned_outside_window'])}")
+        lines.append(f"  window nights, no warn : {len(c['window_without_warning']):>2}  {_dates(c['window_without_warning'])}")
+        lines.append("")
+    return "\n".join(lines).rstrip()
 
 
-def main(data_dir="data/jan2023"):
-    by_district = {}
+def run(data_dir="data/jan2023", truth_csv=DEFAULT_TRUTH):
+    windows = load_windows(truth_csv)
+    results = {}
     for path in sorted(Path(data_dir).glob("*.csv")):
-        by_district[path.stem] = replay_days(load_days(path))
-    if not by_district:
-        raise SystemExit(f"no CSV files in {data_dir}")
-    print(format_report(by_district))
+        if path.stem not in windows:
+            continue
+        results[path.stem] = compare(score_days(load_csv(path)), windows[path.stem])
+    if not results:
+        raise SystemExit(f"no weather CSV in {data_dir} matches a district in {truth_csv}")
+    return results, windows
+
+
+def main(data_dir="data/jan2023", truth_csv=DEFAULT_TRUTH):
+    print(format_report(*run(data_dir, truth_csv)))
 
 
 if __name__ == "__main__":

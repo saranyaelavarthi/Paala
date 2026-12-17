@@ -11,7 +11,7 @@
 | Advice lookup | `backend/advice.py` | Done |
 | Replay | `backend/replay.py` | Done. `python -m backend.replay` |
 
-Tests: `python -m pytest -q` gives 31 passed.
+Tests: `python -m pytest -q` gives 28 passed.
 
 ## Data
 
@@ -37,33 +37,36 @@ Points out of 100. The thresholds were set **before** the replay ran and have no
 If the min temp is above 6 °C the score is 0. Levels: high ≥70, medium ≥50, low otherwise.
 Medium or high sends a warning.
 
-## Replay result (January 2023, 3 districts, 93 nights)
+## Replay result (January 2023, checked against news reports)
 
-Truth is a **proxy**: a night counts as frost when the 2 m min temp is ≤2 °C in the same data.
+**Truth is a news-reported window, not station data.** Down To Earth reported ground-frost
+crop damage in north India in mid-January 2023. The window is **16-21 Jan** for all three
+districts, stored in `data/truth/jan2023_news_frost.csv`. The articles give no exact nightly
+dates. The 20 Jan article says damage came "in the last four days" (about 16-19 Jan), so frost
+may not have hit every night in the window. Dates are the morning of each minimum temperature.
 
-| district | hits | misses | false alarms | quiet |
+| district (crop) | evidence | warned inside window | warned outside window | window nights with no warning |
 |---|---|---|---|---|
-| bharatpur | 0 | 0 | 5 | 26 |
-| hanumangarh | 1 | 0 | 7 | 23 |
-| jalandhar | 3 | 0 | 2 | 26 |
-| **total** | **4** | **0** | **14** | **75** |
-
-Hit rate 100 %; 78 % of warnings were false alarms against this proxy.
+| jalandhar (potato) | named in article text | 3 (16-18 Jan) | 2 (15, 27 Jan) | 3 (19-21 Jan) |
+| hanumangarh (mustard) | named in article text | 2 (16-17 Jan) | 6 (5, 6, 14, 15, 27, 28 Jan) | 4 (18-21 Jan) |
+| bharatpur (mustard) | **weak**: only a photo caption dated 21 Jan | 3 (16-18 Jan) | 2 (5, 8 Jan) | 3 (19-21 Jan) |
 
 How to read this honestly:
-- **0 misses means little.** Min temp is both a score input and the truth, so a miss could
-  only happen on a cold night that is also cloudy and windy. That never happened this month.
-- **14 false alarms.** All of them are clear, calm nights with a min temp of 2.1-4.0 °C.
-  Crops can get frost at those air temperatures because the ground gets colder than the
-  air 2 m up, and reanalysis reads warm, so some of these may have been real frost. **We
-  cannot tell from this data.** They are reported as false alarms and the thresholds were
-  not changed to hide them.
-- This replay checks how the scoring behaves. It is **not** a forecast skill test: it uses
-  the weather as it happened, not what was forecast at 17:00.
+- The score warned at the start of the reported frost spell in all three districts (16-17 Jan,
+  and 18 Jan in two of them).
+- It went quiet for 19-21 Jan everywhere. We can't tell if those were real misses or if the
+  frost had already ended, because the articles don't give night-by-night dates.
+- Warnings outside the window are not proven false alarms. The news only covers the damage
+  that got reported. Hanumangarh has the most (6), and 14-15 Jan come just before the window.
+- Thresholds were **not** changed after seeing these results. The earlier proxy check
+  (min temp ≤2 °C from the same data) was removed because it was circular.
+- Sources:
+  - https://www.downtoearth.org.in/news/climate-change/frost-causes-heavy-damage-to-potato-vegetable-crops-in-north-india-87256 (20 Jan 2023; names Jalandhar and Hanumangarh)
+  - https://www.downtoearth.org.in/amp/story/agriculture/rain-frost-damage-acres-of-mustard-crop-sown-this-rabi-season-87375 (30 Jan 2023; Hanumangarh in the text, Bharatpur only in a photo caption; also mentions rain and hail on 29 Jan)
 
 ## What I could not check
 
-- Real frost on these dates (IMD reports, KVK advisories, news). No truth data is in the repo.
+- Night-by-night frost dates. The news gives a window only, and there is no station data.
 - Every advice row. They are first drafts. The Hindi needs a native speaker to read it, and
   each row needs a real source (ICAR / KVK / state agriculture department) in `source_url`.
 - The mustard **pod** stage row says "no heavy irrigation + smoke". I am least sure of this
@@ -72,8 +75,8 @@ How to read this honestly:
 ## Next steps
 
 1. Find a source for each advice row and put the URL in `source_url` (this replaces `TO VERIFY`).
-2. Collect real frost dates for Jan 2023 in these districts (IMD station Tmin or press
-   reports) and add them to the replay as the truth instead of the proxy.
+2. Find IMD station minimum temps or KVK reports for 16-21 Jan to firm up the news window
+   (Bharatpur most of all).
 3. For a fair test, score with Open-Meteo's *historical forecast* API (what was forecast
    that afternoon) and check it against observed values.
 4. Then build the SAM / Lambda handler that calls `frost_score` + `get_advice`.
