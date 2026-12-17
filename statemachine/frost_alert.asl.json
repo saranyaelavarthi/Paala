@@ -1,0 +1,73 @@
+{
+  "Comment": "Frost alert night: send voice note, wait for reply until 21:00, remind, wait until 06:30, morning check.",
+  "StartAt": "SendAlert",
+  "States": {
+    "SendAlert": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke.waitForTaskToken",
+      "Parameters": {
+        "FunctionName": "${SendAlertFunctionArn}",
+        "Payload": {
+          "field.$": "$.field",
+          "score.$": "$.score",
+          "alert_date.$": "$.alert_date",
+          "task_token.$": "$$.Task.Token",
+          "reminder": false
+        }
+      },
+      "TimeoutSecondsPath": "$.reply_timeout_seconds",
+      "ResultPath": "$.reply",
+      "Catch": [
+        {"ErrorEquals": ["States.Timeout"], "ResultPath": "$.timeout", "Next": "SendReminder"}
+      ],
+      "Next": "WaitForMorning"
+    },
+    "SendReminder": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke.waitForTaskToken",
+      "Parameters": {
+        "FunctionName": "${SendAlertFunctionArn}",
+        "Payload": {
+          "field.$": "$.field",
+          "score.$": "$.score",
+          "alert_date.$": "$.alert_date",
+          "task_token.$": "$$.Task.Token",
+          "reminder": true
+        }
+      },
+      "TimeoutSecondsPath": "$.reminder_timeout_seconds",
+      "ResultPath": "$.reply",
+      "Catch": [
+        {"ErrorEquals": ["States.Timeout"], "ResultPath": "$.timeout", "Next": "NoReply"}
+      ],
+      "Next": "WaitForMorning"
+    },
+    "NoReply": {
+      "Type": "Pass",
+      "Result": {"reply": "none"},
+      "ResultPath": "$.reply",
+      "Next": "WaitForMorning"
+    },
+    "WaitForMorning": {
+      "Type": "Wait",
+      "TimestampPath": "$.morning_check_at",
+      "Next": "MorningCheck"
+    },
+    "MorningCheck": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${MorningCheckFunctionArn}",
+        "Payload": {
+          "field.$": "$.field",
+          "alert_date.$": "$.alert_date",
+          "reply.$": "$.reply"
+        }
+      },
+      "Retry": [
+        {"ErrorEquals": ["States.ALL"], "IntervalSeconds": 60, "MaxAttempts": 3, "BackoffRate": 2}
+      ],
+      "End": true
+    }
+  }
+}

@@ -1,0 +1,1 @@
+# Lambda runtime dependencies. Empty on purpose: boto3 comes with the Python 3.12 runtime.
