@@ -6,4 +6,4 @@ __pycache__/
 .pytest_cache/
 *.pyc
 dist/
-.claude/settings.local.json
+.claude/settings.local.jsonbackend/polly-test.mp3

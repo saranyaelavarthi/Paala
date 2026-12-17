@@ -65,7 +65,7 @@ Resources:
           - ServerSideEncryptionByDefault: {SSEAlgorithm: AES256}
       LifecycleConfiguration:
         Rules:
-          - {Id: expire-audio, Status: Enabled, ExpirationInDays: 30}
+          - {Id: expire-audio, Status: Enabled, ExpirationInDays: 7}
 
   Api:
     Type: AWS::Serverless::Api
@@ -97,7 +97,7 @@ Resources:
     Type: AWS::Serverless::Function
     Properties:
       Handler: handlers.frost_check.handler
-      Timeout: 300
+      Timeout: 30
       Environment:
         Variables:
           STATE_MACHINE_ARN: !Ref FrostAlertStateMachine

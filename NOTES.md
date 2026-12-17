@@ -127,7 +127,7 @@ Step Functions (statemachine/frost_alert.asl.json)
 |---|---|
 | Template / config | `template.yaml`, `samconfig.toml` (stack `paala`, region ap-south-1) |
 | Tables | `FieldsTable` (key `field_id`), `AlertsTable` (keys `field_id` + `alert_date`) |
-| Voice notes | `AudioBucket`, private, files deleted after 30 days, shared by a 24 h presigned link |
+| Voice notes | `AudioBucket`, private, files deleted after 7 days, shared by a 24 h presigned link |
 | API | `POST /fields` (register, returns `field_id` + `token`), `POST /alerts/{field_id}/reply` (body `{"choice": "irrigated" \| "covered" \| "skipped"}`, needs token), `GET /fields/{field_id}/alert` (tonight's alert, needs token) |
 | Handlers | `backend/handlers/` (register_field, frost_check, send_alert, reply, get_alert, morning_check) |
 | Forecast | `backend/weather.py` |
@@ -243,3 +243,4 @@ Needs `X-Field-Token`. Returns tonight's alert, or `"alert": null` if there is n
 - 8. DEPLOY.md rewritten: PowerShell steps, guided answers, where to read ApiUrl, VITE_API_URL, Amplify monorepo setup, setting AllowedOrigin, seed_demo.py, cleanup. Nothing run.
 - 9. README.md written (pitch, Mermaid diagram, AWS table, replay table with evidence labels and misses, advice sources, privacy, limits, local run). **Needs your approval: the "Tools" section** says "Claude Code was used as a coding assistant; design, data, rules and testing decisions are my own." Remove or reword it if you do not want it. Also check that the line "decisions are my own" is true for you before it goes public.
 - 10. Final: all tests and build pass. Summary at the top of this file.
+- Deploy (Dec 17 2026): stack `paala` created in ap-south-1 (CREATE_COMPLETE) from the reviewed changeset. ApiUrl `https://nzzhec3s12.execute-api.ap-south-1.amazonaws.com/prod`. Audio bucket `paala-audiobucket-p6qh5res02ap`. Safety edits first: frost check timeout 300 to 30 s, audio expiry 30 to 7 days, AllowedOrigin `*` for now (set the Amplify URL later), deny rules in `.claude/settings.json`. Polly Kajal neural (hi-IN) worked. `seed_demo.py` registered 3 fields; `GET /fields/{id}/alert` returned 200 with `alert: null` (no frost check has run yet). Tokens from the seed run were not saved, so the 3 demo fields cannot be opened; run the seed again to get new links. Not yet tested on real AWS: the 17:00 schedule, the state machine, the Polly Lambda path, reply.

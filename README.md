@@ -40,7 +40,7 @@ was run and were not changed afterwards. Details are in `NOTES.md`.
 | Step Functions | Waits for the reply until 21:00, sends the reminder, then waits until 06:30. A Lambda cannot wait that long. |
 | DynamoDB | Fields and alerts, no phone numbers |
 | Polly (hi-IN, neural) | Turns the advice into a Hindi voice note |
-| S3 | Voice notes, private, deleted after 30 days |
+| S3 | Voice notes, private, deleted after 7 days |
 | API Gateway | The app talks to the backend through it |
 | Amplify Hosting | Hosts the React app |
 
@@ -83,7 +83,7 @@ The Hindi text is a first draft and needs a native speaker.
 - Registering returns a random secret token, shown once. The server keeps only its SHA-256 hash.
   Every later request must send the token. Lose it and the field must be registered again.
 - Tokens are not logged and never appear in Step Functions history.
-- Voice-note links expire after 6 hours and the files are deleted after 30 days.
+- Voice-note links expire after 6 hours and the files are deleted after 7 days.
 - The only optional detail kept is a district name. Field coordinates are stored to fetch the forecast.
 - The API accepts requests only from the one website set in `AllowedOrigin`.
 

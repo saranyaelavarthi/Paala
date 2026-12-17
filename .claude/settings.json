@@ -1,5 +1,8 @@
 {
-  "attribution": { "commit": "", "pr": "" },
+  "attribution": {
+    "commit": "",
+    "pr": ""
+  },
   "permissions": {
     "allow": [
       "Bash(python *)",
@@ -26,7 +29,23 @@
     "deny": [
       "Read(./.env)",
       "Read(./.env.*)",
-      "Read(~/.aws/**)"
+      "Read(~/.aws/**)",
+      "Bash(aws ec2:*)",
+      "Bash(aws rds:*)",
+      "Bash(aws organizations:*)",
+      "Bash(aws sagemaker:*)",
+      "Bash(aws bedrock:*)",
+      "Bash(aws opensearch:*)",
+      "Bash(aws elbv2:*)",
+      "Bash(aws elb:*)",
+      "Bash(aws eks:*)",
+      "Bash(aws ecs:*)",
+      "Bash(aws lightsail:*)",
+      "Bash(aws marketplace*)",
+      "Bash(aws savingsplans:*)",
+      "Bash(aws iam create-access-key:*)",
+      "Bash(aws iam delete-user:*)",
+      "Bash(git push:*)"
     ]
   }
 }
