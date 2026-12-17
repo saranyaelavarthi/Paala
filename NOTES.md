@@ -1,3 +1,16 @@
+# Summary (Dec 17 2026)
+
+1. Backend, SAM stack and replay were done before this run. `python -m pytest -q`: 77 passed.
+2. New: `frontend/` (Vite, React, TypeScript, Tailwind 3, hash routes). `npm test`: 4 passed. `npm run build` passes.
+3. Farmer screens: register (private link shown once, WhatsApp share, token in localStorage), tonight's alert, morning check.
+4. Hindi first with English toggle. Strings are in `frontend/src/i18n/hi.json` and `en.json` (drafts, need a native reader).
+5. Volunteer mode: `/app` lists many fields saved in one browser.
+6. Landing page with SVG night hero (reduced-motion safe), replay table with misses, AWS list and limits.
+7. `VITE_MOCK=1` (or no `VITE_API_URL`) shows demo data. Set `VITE_API_URL` for the real API.
+8. Not done: deploy, push, real AWS tests. The morning answer has no backend endpoint yet (kept on the phone).
+9. Check before sharing: every advice source is `TO VERIFY`, the Meghdoot line is from memory, and the UI was not checked in a real browser.
+10. Next: read `DEPLOY.md`, look at the app with `npm run dev`, then tell me when to deploy or push.
+
 # Notes
 
 ## What exists (Dec 17 2026)
@@ -196,6 +209,7 @@ Needs `X-Field-Token`. Returns tonight's alert, or `"alert": null` if there is n
 - Task 7: hero is an SVG night scene (17:00 to 06:30) driven by `heroScene.ts`; with prefers-reduced-motion it shows one still frame. UI strings moved to `frontend/src/i18n/hi.json` and `en.json`.
 - Task 8: 4 Vitest tests pass (`npm test` in frontend/), `npm run build` passes.
 - Task 9: `DEPLOY.md` and `README.md` written.
+- Task 10: no failures to fix. Summary added at the top.
 
 ## Blockers
 
