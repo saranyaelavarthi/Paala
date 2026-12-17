@@ -195,6 +195,7 @@ Needs `X-Field-Token`. Returns tonight's alert, or `"alert": null` if there is n
 - Task 6: landing page (hero placeholder, problem, same night opposite advice, Paala vs Meghdoot, replay table with misses, AWS, limits).
 - Task 7: hero is an SVG night scene (17:00 to 06:30) driven by `heroScene.ts`; with prefers-reduced-motion it shows one still frame. UI strings moved to `frontend/src/i18n/hi.json` and `en.json`.
 - Task 8: 4 Vitest tests pass (`npm test` in frontend/), `npm run build` passes.
+- Task 9: `DEPLOY.md` and `README.md` written.
 
 ## Blockers
 
