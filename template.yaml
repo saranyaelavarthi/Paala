@@ -138,6 +138,18 @@ Resources:
           Type: Api
           Properties: {RestApiId: !Ref Api, Path: "/alerts/{field_id}/reply", Method: post}
 
+  MorningAnswerFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers.morning_answer.handler
+      Policies:
+        - DynamoDBReadPolicy: {TableName: !Ref FieldsTable}
+        - DynamoDBCrudPolicy: {TableName: !Ref AlertsTable}
+      Events:
+        MorningAnswer:
+          Type: Api
+          Properties: {RestApiId: !Ref Api, Path: "/alerts/{field_id}/morning", Method: post}
+
   GetAlertFunction:
     Type: AWS::Serverless::Function
     Properties:

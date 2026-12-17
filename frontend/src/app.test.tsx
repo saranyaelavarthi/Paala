@@ -50,3 +50,21 @@ describe('tonight alert (mock API)', () => {
     await waitFor(() => expect(screen.getByText(hi.replied, { exact: false })).toBeTruthy())
   })
 })
+
+describe('morning answer (mock API)', () => {
+  it('sends the answer and shows thanks', async () => {
+    const MorningPage = (await import('./pages/Morning')).default
+    addField({ field_id: 'f2', token: 't', district: 'jalandhar', crop: 'potato', stage: 'tuber_bulking' })
+    render(
+      <LangProvider>
+        <MemoryRouter initialEntries={['/app/field/f2/morning']}>
+          <Routes><Route path="/app/field/:id/morning" element={<MorningPage />} /></Routes>
+        </MemoryRouter>
+      </LangProvider>,
+    )
+    fireEvent.click(screen.getByText(hi.unsure))
+    await waitFor(() => expect(screen.getByText(hi.thanks)).toBeTruthy())
+    const day = new Date().toISOString().slice(0, 10)
+    expect(localStorage.getItem(`paala.morning.f2.${day}`)).toBe('not_sure')
+  })
+})

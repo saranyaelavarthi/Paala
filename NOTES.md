@@ -7,7 +7,7 @@
 5. Volunteer mode: `/app` lists many fields saved in one browser.
 6. Landing page with SVG night hero (reduced-motion safe), replay table with misses, AWS list and limits.
 7. `VITE_MOCK=1` (or no `VITE_API_URL`) shows demo data. Set `VITE_API_URL` for the real API.
-8. Not done: deploy, push, real AWS tests. The morning answer has no backend endpoint yet (kept on the phone).
+8. Not done: deploy, push, real AWS tests. The morning answer endpoint is written but not deployed.
 9. Check before sharing: every advice source is `TO VERIFY`, the Meghdoot line is from memory, and the UI was not checked in a real browser.
 10. Next: read `DEPLOY.md`, look at the app with `npm run dev`, then tell me when to deploy or push.
 
@@ -210,10 +210,10 @@ Needs `X-Field-Token`. Returns tonight's alert, or `"alert": null` if there is n
 - Task 8: 4 Vitest tests pass (`npm test` in frontend/), `npm run build` passes.
 - Task 9: `DEPLOY.md` and `README.md` written.
 - Task 10: no failures to fix. Summary added at the top.
+- Step 11: `POST /alerts/{field_id}/morning` (token needed, answer yes/no/not_sure) stored on the alert as `morning_answer`; morning screen now calls it. 80 backend tests, 5 frontend tests pass.
 
 ## Blockers
 
-- The backend has no endpoint for the morning yes/no/not sure answer. The screen keeps it on the phone only.
 - All Hindi text in the app is a first draft and needs a native speaker.
 - The mock alert uses advice text copied from `rules/advice.csv`, with its `TO VERIFY` source.
 - The Meghdoot line on the landing page is from memory (district-level advisory app). Check it before showing it to anyone.

@@ -102,9 +102,19 @@ export async function sendReply(f: SavedField, choice: Choice, alertDate?: strin
   })
 }
 
-// The backend has no morning-answer endpoint yet, so this is kept on the phone.
-export type Morning = 'yes' | 'no' | 'unsure'
-export function saveMorning(f: SavedField, answer: Morning, date: string): void {
+export type Morning = 'yes' | 'no' | 'not_sure'
+
+// The answer is also kept on the phone so the screen shows "thanks" after a reload.
+export async function sendMorning(f: SavedField, answer: Morning, date: string): Promise<void> {
+  if (isMock()) {
+    await wait()
+  } else {
+    await call(`/alerts/${f.field_id}/morning`, {
+      method: 'POST',
+      token: f.token,
+      body: JSON.stringify({ answer, alert_date: date }),
+    })
+  }
   localStorage.setItem(`paala.morning.${f.field_id}.${date}`, answer)
 }
 export function loadMorning(f: SavedField, date: string): Morning | null {

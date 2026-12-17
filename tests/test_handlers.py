@@ -279,3 +279,30 @@ def test_register_field_does_not_store_name(aws):
          "stage": "emergence"}, token=None), None)
     item = aws["fields"].get_item(Key={"field_id": body_of(resp)["field_id"]})["Item"]
     assert "name" not in item and item["district"] == "jalandhar"
+
+
+# ---------- morning answer ----------
+
+def test_morning_answer_is_stored_with_the_alert(aws):
+    from handlers import morning_answer
+    put_alert(aws)
+    resp = morning_answer.handler(api_event({"answer": "Not_Sure"}, "f1"), None)
+    assert resp["statusCode"] == 200
+    item = aws["alerts"].get_item(Key={"field_id": "f1", "alert_date": "2023-01-16"})["Item"]
+    assert item["morning_answer"] == "not_sure" and item["morning_answered_at"]
+    assert item["task_token"] == "tok-1" and item["status"] == "sent"   # evening reply untouched
+
+
+def test_morning_answer_rejects_bad_answer_and_missing_alert(aws):
+    from handlers import morning_answer
+    put_fields(aws, FIELD)
+    assert morning_answer.handler(api_event({"answer": "maybe"}, "f1"), None)["statusCode"] == 400
+    assert morning_answer.handler(api_event({"answer": "yes"}, "f1"), None)["statusCode"] == 404
+
+
+def test_morning_answer_token_checks(aws):
+    from handlers import morning_answer
+    put_alert(aws)
+    assert morning_answer.handler(api_event({"answer": "yes"}, "f1", token=None), None)["statusCode"] == 401
+    assert morning_answer.handler(api_event({"answer": "yes"}, "f1", token="guess"), None)["statusCode"] == 403
+    assert morning_answer.handler(api_event({"answer": "yes"}, "nope"), None)["statusCode"] == 403
