@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { Card, ErrorBox, Loading } from '../components'
-import { ApiError, getTonight, sendReply, type Choice, type TonightResponse } from '../lib/api'
+import { ApiError, isMock, getTonight, sendReply, startReplay, type Choice, type TonightResponse } from '../lib/api'
 import { useLang, type Key } from '../lib/i18n'
 import { addField, getField, whatsappUrl } from '../lib/store'
 
@@ -35,6 +35,26 @@ export default function AlertPage() {
   }, [field])
   useEffect(load, [load])
 
+  const replay = async () => {
+    setBusy(true); setNote(t('replayBusy'))
+    try {
+      await startReplay(field!)
+      setNote(t('replayWait'))
+      // The voice note takes a few seconds; check a few times.
+      for (let i = 0; i < 10; i++) {
+        await new Promise((r) => setTimeout(r, i === 0 && isMock() ? 0 : 3000))
+        const d = await getTonight(field!)
+        if (d.alert?.replay) { setData(d); setNote(null); return }
+      }
+      setNote(t('error'))
+    } catch (e) {
+      setNote(e instanceof ApiError && e.status === 429 ? t('replayLimit')
+        : e instanceof ApiError && e.status === 409 ? t('replayExists') : t('error'))
+    } finally {
+      setBusy(false)
+    }
+  }
+
   if (!field) return <ErrorBox message="field not found on this phone" />
   if (err) return <ErrorBox message={err} onRetry={load} />
   if (!data) return <Loading />
@@ -59,6 +79,12 @@ export default function AlertPage() {
         <Card><p className="text-lg">{t('noAlert')}</p></Card>
       ) : (
         <>
+          {a.replay && (
+            <p role="note" className="rounded-xl border-2 border-amber-600 bg-amber-50 p-3 text-lg font-semibold text-amber-950">
+              <span className="mr-2 rounded bg-amber-700 px-2 py-0.5 text-sm text-white">{t('replayBadge')}</span>
+              {lang === 'hi' ? a.replay.notice_hi : a.replay.notice_en}
+            </p>
+          )}
           <Card>
             <p className="text-slate-600">{t('risk')}</p>
             <p className={`text-3xl font-bold ${a.risk.level === 'high' ? 'text-red-700' : 'text-amber-700'}`}>
@@ -97,6 +123,8 @@ export default function AlertPage() {
           </Card>
         </>
       )}
+      <button type="button" className="btn-ghost block w-full text-center" disabled={busy} onClick={replay}>{t('replayBtn')}</button>
+      {!a && note && <p role="status" className="text-slate-800">{note}</p>}
       <Link className="btn-ghost block text-center" to={`/app/field/${id}/morning`}>{t('morning')}</Link>
     </div>
   )

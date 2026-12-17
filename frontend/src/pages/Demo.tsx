@@ -14,6 +14,7 @@ const SOURCE = 'https://www.krishijagran.com/agriculture-world/pau-issues-adviso
 export default function Demo() {
   const { t, lang } = useLang()
   const [step, setStep] = useState(0)
+  const [replay, setReplay] = useState(false)
   const s = STEPS[step]
   return (
     <div className="mx-auto min-h-screen w-full max-w-md space-y-4 px-4 pb-10">
@@ -31,9 +32,15 @@ export default function Demo() {
 
         {step === 0 && (
           <>
+            {replay && (
+              <p role="note" className="rounded-xl border-2 border-amber-600 bg-amber-50 p-3 text-lg font-semibold text-amber-950">
+                <span className="mr-2 rounded bg-amber-700 px-2 py-0.5 text-sm text-white">{t('replayBadge')}</span>
+                {t('demoReplayNotice')}
+              </p>
+            )}
             <Card>
               <p className="text-slate-600">{t('risk')}</p>
-              <p className="text-3xl font-bold text-red-700">{t('high')} (75/100)</p>
+              <p className={`text-3xl font-bold ${replay ? 'text-amber-700' : 'text-red-700'}`}>{replay ? t('demoReplayRisk') : `${t('high')} (75/100)`}</p>
             </Card>
             <Card>
               <p className="text-slate-600">{t('advice')}</p>
@@ -41,6 +48,9 @@ export default function Demo() {
               <p className="text-sm text-slate-600">{t('source')}: <a className="break-all underline" href={SOURCE} target="_blank" rel="noreferrer">{SOURCE}</a></p>
             </Card>
           </>
+        )}
+        {step === 0 && (
+          <button type="button" className="btn-ghost w-full" aria-pressed={replay} onClick={() => setReplay(!replay)}>{t('replayBtn')}</button>
         )}
         {step === 1 && (
           <Card>

@@ -179,6 +179,22 @@ Resources:
           Type: Api
           Properties: {RestApiId: !Ref Api, Path: "/fields/{field_id}/alert", Method: get}
 
+  ReplayFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers.replay_field.handler
+      Environment:
+        Variables:
+          STATE_MACHINE_ARN: !Ref FrostAlertStateMachine
+      Policies:
+        - DynamoDBCrudPolicy: {TableName: !Ref FieldsTable}
+        - DynamoDBReadPolicy: {TableName: !Ref AlertsTable}
+        - StepFunctionsExecutionPolicy: {StateMachineName: !GetAtt FrostAlertStateMachine.Name}
+      Events:
+        Replay:
+          Type: Api
+          Properties: {RestApiId: !Ref Api, Path: "/fields/{field_id}/replay", Method: post}
+
   MorningCheckFunction:
     Type: AWS::Serverless::Function
     Properties:

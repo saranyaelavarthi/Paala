@@ -8,6 +8,8 @@ same voice note and replaces the stored task token with the new one.
 import os
 from datetime import datetime, timezone
 
+from botocore.exceptions import ClientError
+
 from advice import get_advice
 from handlers.common import alerts_table, client, to_dynamo
 
@@ -49,17 +51,32 @@ def handler(event, context):
     now = datetime.now(timezone.utc).isoformat()
     table = alerts_table()
 
+    run_id = event.get("run_id")
     if event.get("reminder"):
-        table.update_item(
-            Key={"field_id": field["field_id"], "alert_date": alert_date},
-            UpdateExpression="SET task_token = :t, #s = :s, reminded_at = :now",
-            ExpressionAttributeNames={"#s": "status"},
-            ExpressionAttributeValues={":t": event["task_token"], ":s": "reminded", ":now": now},
-        )
+        # If a newer run (a second replay) took over this alert, leave its token alone.
+        extra = {}
+        values = {":t": event["task_token"], ":s": "reminded", ":now": now}
+        if run_id:
+            extra["ConditionExpression"] = "attribute_not_exists(run_id) OR run_id = :r"
+            values[":r"] = run_id
+        try:
+            table.update_item(
+                Key={"field_id": field["field_id"], "alert_date": alert_date},
+                UpdateExpression="SET task_token = :t, #s = :s, reminded_at = :now",
+                ExpressionAttributeNames={"#s": "status"},
+                ExpressionAttributeValues=values,
+                **extra,
+            )
+        except ClientError as e:
+            if e.response["Error"]["Code"] != "ConditionalCheckFailedException":
+                raise
         return {"audio_url": audio_url(key), "reminder": True}
 
     advice = get_advice(field["crop"], field["stage"])
-    synthesize_to_s3(advice.advice_hi, key)
+    replay = event.get("replay")
+    # A replay says so first, in the voice note too.
+    spoken = f"{replay['notice_hi']} {advice.advice_hi}" if replay else advice.advice_hi
+    synthesize_to_s3(spoken, key)
     table.put_item(Item=to_dynamo({
         "field_id": field["field_id"],
         "alert_date": alert_date,
@@ -74,5 +91,7 @@ def handler(event, context):
         "task_token": event["task_token"],
         "status": "sent",
         "sent_at": now,
+        **({"run_id": run_id} if run_id else {}),
+        **({"replay": replay} if replay else {}),
     }))
     return {"audio_url": audio_url(key), "reminder": False}

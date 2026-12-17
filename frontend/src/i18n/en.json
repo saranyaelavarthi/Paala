@@ -77,5 +77,13 @@
  "demoD3": "Next morning the farmer says whether there is frost damage.",
  "demoAdviceHi": "आज रात पाला पड़ने की संभावना है। फूल वाली सरसों में सिंचाई न करें।",
  "demoAdviceEn": "Frost is likely tonight. Do not irrigate the flowering crop.",
- "demoField": "Mustard, flowering, Hanumangarh"
+ "demoField": "Mustard, flowering, Hanumangarh",
+ "replayBtn": "Replay a real frost night",
+ "replayBusy": "Starting the replay…",
+ "replayLimit": "You have used today's 3 replays.",
+ "replayExists": "A real alert is already here for tonight, so no replay.",
+ "replayWait": "The replay is on its way. The alert appears in a few seconds.",
+ "replayBadge": "REPLAY",
+ "demoReplayNotice": "Replay: real weather from 16 Jan 2023, Hanumangarh. Not tonight's forecast.",
+ "demoReplayRisk": "Medium (68/100)"
 }

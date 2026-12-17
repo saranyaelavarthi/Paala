@@ -1,0 +1,30 @@
+{
+ "date": "2023-01-16",
+ "note": "ERA5 daily values copied from data/jan2023. Real weather, not a forecast.",
+ "stations": {
+  "jalandhar": {
+   "name_en": "Jalandhar",
+   "name_hi": "जालंधर",
+   "min_temp_c": 1.2,
+   "cloud_cover_pct": 0.0,
+   "wind_kmh": 6.8,
+   "dew_point_c": 0.8
+  },
+  "hanumangarh": {
+   "name_en": "Hanumangarh",
+   "name_hi": "हनुमानगढ़",
+   "min_temp_c": 3.6,
+   "cloud_cover_pct": 0.0,
+   "wind_kmh": 6.8,
+   "dew_point_c": -1.2
+  },
+  "bharatpur": {
+   "name_en": "Bharatpur",
+   "name_hi": "भरतपुर",
+   "min_temp_c": 2.1,
+   "cloud_cover_pct": 0.0,
+   "wind_kmh": 7.7,
+   "dew_point_c": 0.6
+  }
+ }
+}

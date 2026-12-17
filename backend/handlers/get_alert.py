@@ -27,7 +27,8 @@ def tonight(now):
 
 def share_text(alert):
     level = alert["score"]["level"]
-    lines = [
+    replay = alert.get("replay")
+    lines = ([replay["notice_hi"], replay["notice_en"]] if replay else []) + [
         f"पाला चेतावनी / Frost warning ({alert['alert_date']})",
         f"खतरा / Risk: {LEVEL_HI.get(level, level)} / {level}",
         alert["advice_hi"],
@@ -74,6 +75,8 @@ def handler(event, context, now=None):
             "audio_url": audio_url(alert["audio_key"]),
             "status": alert.get("status"),
             "reply": alert.get("reply"),
+            "replay": ({"notice_hi": alert["replay"]["notice_hi"], "notice_en": alert["replay"]["notice_en"],
+                        "station": alert["replay"]["station"]} if alert.get("replay") else None),
         },
         "share": {"text": text, "whatsapp_url": whatsapp_link(text)},
     })

@@ -33,3 +33,15 @@ def test_alert_tasks_wait_for_token():
 
 def test_morning_check_gets_reply():
     assert S["MorningCheck"]["Parameters"]["Payload"]["reply.$"] == "$.reply"
+
+
+def test_backstop_timeout_is_36_hours_and_every_wait_is_bounded():
+    assert ASL["TimeoutSeconds"] == 129600
+    assert S["SendAlert"]["TimeoutSecondsPath"] and S["SendReminder"]["TimeoutSecondsPath"]
+    assert S["WaitForMorning"]["TimestampPath"]
+
+
+def test_replay_and_run_id_are_passed_to_send_alert():
+    for name in ("SendAlert", "SendReminder"):
+        p = S[name]["Parameters"]["Payload"]
+        assert p["replay.$"] == "$.replay" and p["run_id.$"] == "$$.Execution.Name"

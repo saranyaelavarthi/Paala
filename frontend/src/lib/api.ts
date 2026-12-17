@@ -9,6 +9,7 @@ export type Alert = {
   audio_url?: string | null
   status: string
   reply: string | null
+  replay?: { notice_hi: string; notice_en: string; station: string } | null
 }
 export type TonightResponse = {
   field_id: string
@@ -43,14 +44,26 @@ const MOCK_ADVICE: Record<string, { hi: string; en: string; src: string }> = {
 
 }
 
+// Real 16 Jan 2023 values (see backend/rules/replay_2023_01_16.json): Jalandhar 76 high, Hanumangarh 68 medium.
+const MOCK_REPLAY = {
+  jalandhar: { score: 76, level: 'high' as const, en: 'Jalandhar', hi: 'जालंधर' },
+  hanumangarh: { score: 68, level: 'medium' as const, en: 'Hanumangarh', hi: 'हनुमानगढ़' },
+}
+
 function mockTonight(f: SavedField): TonightResponse {
   const a = MOCK_ADVICE[`${f.crop}/${f.stage}`] ?? MOCK_ADVICE['mustard/flowering']
   const reply = localStorage.getItem(`paala.mock.reply.${f.field_id}`)
+  const rp = localStorage.getItem(`paala.mock.replay.${f.field_id}`) ? MOCK_REPLAY[f.crop === 'potato' ? 'jalandhar' : 'hanumangarh'] : null
   return {
     field_id: f.field_id,
     alert_date: new Date().toISOString().slice(0, 10),
     alert: {
-      risk: { score: 75, level: 'high' },
+      risk: rp ? { score: rp.score, level: rp.level } : { score: 75, level: 'high' },
+      replay: rp && {
+        station: rp.en.toLowerCase(),
+        notice_en: `Replay: real weather from 16 Jan 2023, ${rp.en}. Not tonight's forecast.`,
+        notice_hi: `रीप्ले: यह 16 जनवरी 2023 का असली मौसम है, ${rp.hi}। आज रात का पूर्वानुमान नहीं है।`,
+      },
       advice_hi: a.hi,
       advice_en: a.en,
       source_url: a.src,
@@ -103,6 +116,17 @@ export async function sendReply(f: SavedField, choice: Choice, alertDate?: strin
     token: f.token,
     body: JSON.stringify({ choice, alert_date: alertDate }),
   })
+}
+
+// Starts a clearly labelled replay of 16 Jan 2023. The alert then arrives a few seconds later.
+export async function startReplay(f: SavedField): Promise<void> {
+  if (isMock()) {
+    await wait()
+    localStorage.setItem(`paala.mock.replay.${f.field_id}`, '1')
+    localStorage.removeItem(`paala.mock.reply.${f.field_id}`)
+    return
+  }
+  await call(`/fields/${f.field_id}/replay`, { method: 'POST', token: f.token, body: '{}' })
 }
 
 export type Morning = 'yes' | 'no' | 'not_sure'

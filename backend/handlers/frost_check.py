@@ -55,6 +55,7 @@ def check_field(field, now, fetch=fetch_hourly):
         "field": field,
         "score": {"score": s.score, "level": s.level, "tonight": tonight},
         **plan,
+        "replay": None,  # only a replay sets this; the state machine reads it
     }
 
 

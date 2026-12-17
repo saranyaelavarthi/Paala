@@ -120,3 +120,24 @@ describe('demo route', () => {
     expect(screen.getByText(hi.demoT2)).toBeTruthy()
   })
 })
+
+describe('replay', () => {
+  it('shows the replay notice on the alert screen after the button (mock API)', async () => {
+    addField({ field_id: 'f2', token: 't', district: 'hanumangarh', crop: 'mustard', stage: 'flowering' })
+    render(
+      <LangProvider>
+        <MemoryRouter initialEntries={['/app/field/f2']}>
+          <Routes><Route path="/app/field/:id" element={<AlertPage />} /></Routes>
+        </MemoryRouter>
+      </LangProvider>,
+    )
+    fireEvent.click(await screen.findByRole('button', { name: hi.replayBtn }))
+    await waitFor(() => expect(screen.getByRole('note').textContent).toContain('16 जनवरी 2023'))
+    expect(screen.getByRole('note').textContent).toContain('पूर्वानुमान नहीं')
+  })
+  it('shows the replay notice on the demo screen', () => {
+    render(<LangProvider><MemoryRouter><Demo /></MemoryRouter></LangProvider>)
+    fireEvent.click(screen.getByRole('button', { name: hi.replayBtn }))
+    expect(screen.getByRole('note').textContent).toContain(hi.demoReplayNotice)
+  })
+})

@@ -12,7 +12,7 @@ def aws(monkeypatch):
     from botocore.stub import Stubber
     from moto import mock_aws
 
-    from handlers import common, frost_check, get_alert, reply, send_alert
+    from handlers import common, frost_check, get_alert, replay_field, reply, send_alert
 
     # Fake credentials so no test can ever reach a real account.
     for k, v in {
@@ -47,7 +47,7 @@ def aws(monkeypatch):
             "stepfunctions": boto3.client("stepfunctions", region_name=REGION),
         }
         stubs = {name: Stubber(clients[name]) for name in ("polly", "stepfunctions")}
-        for m in (common, frost_check, get_alert, reply, send_alert):
+        for m in (common, frost_check, get_alert, replay_field, reply, send_alert):
             if hasattr(m, "client"):
                 monkeypatch.setattr(m, "client", clients.__getitem__)
         for s in stubs.values():

@@ -1,5 +1,6 @@
 {
   "Comment": "Frost alert night: send voice note, wait for reply until 21:00, remind, wait until 06:30, morning check.",
+  "TimeoutSeconds": 129600,
   "StartAt": "SendAlert",
   "States": {
     "SendAlert": {
@@ -12,6 +13,8 @@
           "score.$": "$.score",
           "alert_date.$": "$.alert_date",
           "task_token.$": "$$.Task.Token",
+          "run_id.$": "$$.Execution.Name",
+          "replay.$": "$.replay",
           "reminder": false
         }
       },
@@ -32,6 +35,8 @@
           "score.$": "$.score",
           "alert_date.$": "$.alert_date",
           "task_token.$": "$$.Task.Token",
+          "run_id.$": "$$.Execution.Name",
+          "replay.$": "$.replay",
           "reminder": true
         }
       },
