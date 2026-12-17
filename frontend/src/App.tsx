@@ -2,6 +2,7 @@ import { HashRouter, Route, Routes } from 'react-router-dom'
 import { AppShell } from './components'
 import { LangProvider } from './lib/i18n'
 import AlertPage from './pages/Alert'
+import Demo from './pages/Demo'
 import Fields from './pages/Fields'
 import Landing from './pages/Landing'
 import MorningPage from './pages/Morning'
@@ -13,6 +14,7 @@ export default function App() {
       <HashRouter>
         <Routes>
           <Route path="/" element={<Landing />} />
+          <Route path="/demo" element={<Demo />} />
           <Route path="/app" element={<AppShell />}>
             <Route index element={<Fields />} />
             <Route path="register" element={<Register />} />

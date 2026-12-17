@@ -5,6 +5,7 @@ import { scene, END } from './heroScene'
 import { addField, getField, loadFields, privateLink, removeField } from './lib/store'
 import { LangProvider, STAGES } from './lib/i18n'
 import AlertPage from './pages/Alert'
+import Demo from './pages/Demo'
 import hi from './i18n/hi.json'
 
 beforeEach(() => localStorage.clear())
@@ -104,5 +105,18 @@ describe('accessibility basics', () => {
     )
     await screen.findByText(hi.irrigated)
     for (const b of screen.getAllByRole('button')) expect((b.textContent ?? '').trim().length).toBeGreaterThan(0)
+  })
+})
+
+describe('demo route', () => {
+  it('steps through the night with Next and Back', () => {
+    render(<LangProvider><MemoryRouter><Demo /></MemoryRouter></LangProvider>)
+    expect(screen.getByText(hi.demoT1)).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: hi.demoNext }))
+    expect(screen.getByText(hi.demoT2)).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: hi.demoNext }))
+    expect(screen.getByText(hi.demoT3)).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: hi.demoBack }))
+    expect(screen.getByText(hi.demoT2)).toBeTruthy()
   })
 })

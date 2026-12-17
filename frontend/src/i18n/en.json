@@ -61,5 +61,21 @@
  "heroSub": "A frost warning for your field, your crop and tonight, spoken in Hindi.",
  "heroTagAlert": "Alert",
  "heroTagReply": "Reply",
- "heroTagMorning": "Morning check"
+ "heroTagMorning": "Morning check",
+ "demoTitle": "Demo: one frost night",
+ "demoNote": "Sample data. Nothing is sent.",
+ "demoStep": "Step",
+ "demoOf": "of",
+ "demoNext": "Next",
+ "demoBack": "Back",
+ "demoRestart": "Start again",
+ "demoT1": "17:00 Alert",
+ "demoT2": "19:40 Reply",
+ "demoT3": "06:30 Morning check",
+ "demoD1": "The 17:00 check finds a cold, clear night. The farmer gets a voice note.",
+ "demoD2": "The farmer taps what they did. A reminder is sent at 21:00 if there is no reply.",
+ "demoD3": "Next morning the farmer says whether there is frost damage.",
+ "demoAdviceHi": "आज रात पाला पड़ने की संभावना है। फूल वाली सरसों में सिंचाई न करें।",
+ "demoAdviceEn": "Frost is likely tonight. Do not irrigate the flowering crop.",
+ "demoField": "Mustard, flowering, Hanumangarh"
 }
