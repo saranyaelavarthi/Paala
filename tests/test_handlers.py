@@ -176,6 +176,7 @@ def test_send_alert_makes_voice_note_and_stores_token(aws):
     # flowering mustard advice from rules/advice.csv: no irrigation
     assert "सिंचाई न करें" in item["advice_hi"]
     assert item["advice_verified"] is False
+    assert item["source_url"] == "source: TO VERIFY"
     assert "phone" not in item
     assert out["audio_url"].startswith("https://")
 

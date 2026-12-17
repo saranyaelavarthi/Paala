@@ -1,0 +1,77 @@
+"""GET /fields/{field_id}/alert: tonight's alert for a field. Needs the X-Field-Token header.
+
+"Tonight" is the night that starts on today's evening. Before noon (IST) it is the night
+that started yesterday evening, so a farmer checking at 06:00 still sees last night's alert.
+
+Returns the risk, the Hindi and English advice with its source, a fresh link to the
+voice note, and a WhatsApp share text with a wa.me link. The wa.me link has no phone
+number in it: WhatsApp asks the farmer who to send it to.
+"""
+import os
+import urllib.parse
+from datetime import datetime, timedelta, timezone
+
+from handlers.common import alerts_table, authorize, client, from_dynamo, response
+from weather import IST
+
+AUDIO_URL_SECONDS = 6 * 3600
+NEW_DAY_HOUR = 12
+LEVEL_HI = {"high": "अधिक", "medium": "मध्यम", "low": "कम"}
+
+
+def tonight(now):
+    now = now.astimezone(IST)
+    day = now.date() if now.hour >= NEW_DAY_HOUR else now.date() - timedelta(days=1)
+    return day.isoformat()
+
+
+def share_text(alert):
+    level = alert["score"]["level"]
+    lines = [
+        f"पाला चेतावनी / Frost warning ({alert['alert_date']})",
+        f"खतरा / Risk: {LEVEL_HI.get(level, level)} / {level}",
+        alert["advice_hi"],
+        alert["advice_en"],
+        f"स्रोत / Source: {alert.get('source_url') or 'not given'}",
+    ]
+    return "\n".join(lines)
+
+
+def whatsapp_link(text):
+    return "https://wa.me/?text=" + urllib.parse.quote(text, safe="")
+
+
+def audio_url(key):
+    return client("s3").generate_presigned_url(
+        "get_object",
+        Params={"Bucket": os.environ["AUDIO_BUCKET"], "Key": key},
+        ExpiresIn=AUDIO_URL_SECONDS,
+    )
+
+
+def handler(event, context, now=None):
+    field_id = (event.get("pathParameters") or {}).get("field_id")
+    _, denied = authorize(event, field_id)
+    if denied:
+        return denied
+    alert_date = tonight(now or datetime.now(timezone.utc))
+    item = alerts_table().get_item(Key={"field_id": field_id, "alert_date": alert_date}).get("Item")
+    if not item:
+        return response(200, {"field_id": field_id, "alert_date": alert_date, "alert": None})
+    alert = from_dynamo(item)
+    text = share_text(alert)
+    return response(200, {
+        "field_id": field_id,
+        "alert_date": alert_date,
+        "alert": {
+            "risk": {"score": alert["score"]["score"], "level": alert["score"]["level"]},
+            "advice_hi": alert["advice_hi"],
+            "advice_en": alert["advice_en"],
+            "source_url": alert.get("source_url", ""),
+            "advice_verified": alert.get("advice_verified", False),
+            "audio_url": audio_url(alert["audio_key"]),
+            "status": alert.get("status"),
+            "reply": alert.get("reply"),
+        },
+        "share": {"text": text, "whatsapp_url": whatsapp_link(text)},
+    })

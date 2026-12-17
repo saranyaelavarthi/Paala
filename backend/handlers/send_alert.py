@@ -68,6 +68,7 @@ def handler(event, context):
         "score": event["score"],
         "advice_hi": advice.advice_hi,
         "advice_en": advice.advice_en,
+        "source_url": advice.source_url,
         "advice_verified": advice.verified,
         "audio_key": key,
         "task_token": event["task_token"],

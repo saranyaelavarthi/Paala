@@ -138,6 +138,22 @@ Resources:
           Type: Api
           Properties: {RestApiId: !Ref Api, Path: "/alerts/{field_id}/reply", Method: post}
 
+  GetAlertFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers.get_alert.handler
+      Environment:
+        Variables:
+          AUDIO_BUCKET: !Ref AudioBucket
+      Policies:
+        - DynamoDBReadPolicy: {TableName: !Ref FieldsTable}
+        - DynamoDBReadPolicy: {TableName: !Ref AlertsTable}
+        - S3ReadPolicy: {BucketName: !Ref AudioBucket}
+      Events:
+        GetAlert:
+          Type: Api
+          Properties: {RestApiId: !Ref Api, Path: "/fields/{field_id}/alert", Method: get}
+
   MorningCheckFunction:
     Type: AWS::Serverless::Function
     Properties:
