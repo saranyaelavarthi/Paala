@@ -6,7 +6,7 @@ import { isMock } from './lib/api'
 export function LangToggle() {
   const { t, setLang, lang } = useLang()
   return (
-    <button className="rounded-full border border-slate-300 bg-white px-4 py-2 text-base font-medium" onClick={() => setLang(lang === 'hi' ? 'en' : 'hi')}>
+    <button type="button" lang={lang === 'hi' ? 'en' : 'hi'} className="min-h-11 rounded-full border border-slate-300 bg-white px-4 py-2 text-base font-medium text-slate-900" onClick={() => setLang(lang === 'hi' ? 'en' : 'hi')}>
       {t('toggle')}
     </button>
   )
@@ -16,19 +16,20 @@ export function AppShell() {
   const { t } = useLang()
   return (
     <div className="mx-auto min-h-screen w-full max-w-md px-4 pb-10">
+      <a href="#main" className="skip-link" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus() }}>{t('skip')}</a>
       <header className="flex items-center justify-between py-4">
-        <Link to="/app" className="text-2xl font-bold text-night">❄ {t('appName')}</Link>
+        <Link to="/app" className="text-2xl font-bold text-night"><span aria-hidden="true">❄ </span>{t('appName')}</Link>
         <LangToggle />
       </header>
       {isMock() && <p className="mb-3 rounded-lg bg-amber-100 px-3 py-1 text-center text-sm text-amber-900">{t('mockBanner')}</p>}
-      <Outlet />
+      <main id="main" tabIndex={-1} className="outline-none"><Outlet /></main>
     </div>
   )
 }
 
 export function Loading() {
   const { t } = useLang()
-  return <p role="status" className="py-8 text-center text-lg text-slate-600">{t('loading')}</p>
+  return <p role="status" className="py-8 text-center text-lg text-slate-700">{t('loading')}</p>
 }
 
 export function ErrorBox({ message, onRetry }: { message?: string; onRetry?: () => void }) {

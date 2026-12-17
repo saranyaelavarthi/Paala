@@ -26,20 +26,20 @@ function Replay() {
       .then(setData)
       .catch(() => setFailed(true))
   }, [])
-  if (failed) return <p>Replay results could not be loaded.</p>
+  if (failed) return <p role="alert">Replay results could not be loaded.</p>
   if (!data) return <p>Loading…</p>
   return (
     <div className="space-y-3">
       <p className="text-sm text-slate-600">{data.truth_label}</p>
-      <div className="overflow-x-auto">
-        <table className="w-full text-left text-sm">
+      <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Replay table">
+        <table className="w-full text-left text-sm"><caption className="sr-only">Replay results by district</caption>
           <thead>
-            <tr className="border-b"><th className="py-2 pr-2">District</th><th className="pr-2">Warned in window</th><th className="pr-2">Missed</th><th>Warned outside</th></tr>
+            <tr className="border-b"><th scope="col" className="py-2 pr-2">District</th><th scope="col" className="pr-2">Warned in window</th><th scope="col" className="pr-2">Missed</th><th scope="col">Warned outside</th></tr>
           </thead>
           <tbody>
             {Object.entries(data.districts).map(([name, d]) => (
               <tr key={name} className="border-b align-top">
-                <td className="py-2 pr-2 capitalize">{name}<br /><span className="text-xs text-slate-500">{d.crop}, {d.evidence_strength}</span></td>
+                <td className="py-2 pr-2 capitalize">{name}<br /><span className="text-xs text-slate-700">{d.crop}, {d.evidence_strength}</span></td>
                 <td className="pr-2">{d.warned_inside.length} of {d.window_nights}</td>
                 <td className="pr-2 font-semibold text-red-700">{d.missed.length}</td>
                 <td>{d.warned_outside.length}</td>
@@ -70,11 +70,11 @@ export default function Landing() {
     <main>
       <div className="relative">
         <Hero />
-        <div className="absolute inset-x-0 top-0 flex items-center justify-between p-4 text-white">
-          <span className="text-2xl font-bold">❄ {t('appName')}</span>
+        <div className="absolute inset-x-0 top-0 flex items-center justify-between bg-gradient-to-b from-black/50 to-transparent p-4 text-white">
+          <span className="text-2xl font-bold"><span aria-hidden="true">❄ </span>{t('appName')}</span>
           <LangToggle />
         </div>
-        <div className="absolute inset-x-0 bottom-0 space-y-3 p-6 text-white">
+        <div className="absolute inset-x-0 bottom-0 space-y-3 bg-gradient-to-t from-black/70 to-transparent p-6 pt-16 text-white">
           <h1 className="text-3xl font-bold">{t('heroHeadline')}</h1>
           <p className="text-lg">{t('heroSub')}</p>
           <Link to="/app" className="inline-block rounded-xl bg-dawn px-6 py-4 text-lg font-semibold text-night">{t('openApp')}</Link>
@@ -90,7 +90,7 @@ export default function Landing() {
           <div className="rounded-xl bg-white p-4 shadow"><b>Flowering mustard</b><p>Do not irrigate.</p></div>
           <div className="rounded-xl bg-white p-4 shadow"><b>Potato</b><p>Furrow irrigation has been reported to prevent frost damage.</p></div>
         </div>
-        <p className="text-sm text-slate-600">Advice comes only from our advice table. Every row still has its source marked “to verify”.</p>
+        <p className="text-sm text-slate-600">Advice comes only from our advice table. Mustard rows cite a PAU bulletin; potato rows still have their source marked “to verify”.</p>
       </Section>
 
       <Section title="Paala and Meghdoot">

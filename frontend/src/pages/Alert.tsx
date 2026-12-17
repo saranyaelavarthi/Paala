@@ -69,22 +69,22 @@ export default function AlertPage() {
             <p className="text-slate-600">{t('advice')}</p>
             <p className="text-xl leading-relaxed">{lang === 'hi' ? a.advice_hi : a.advice_en}</p>
             {a.audio_url && (
-              <audio controls className="w-full" src={a.audio_url}>
+              <audio controls className="w-full" src={a.audio_url} aria-label={t('listen')}>
                 {t('listen')}
               </audio>
             )}
             <p className="text-sm text-slate-600">
               {t('source')}:{' '}
               {a.source_url.startsWith('http') ? (
-                <a className="underline" href={a.source_url} target="_blank" rel="noreferrer">{a.source_url}</a>
+                <a className="break-all underline" href={a.source_url} target="_blank" rel="noreferrer">{a.source_url}</a>
               ) : a.source_url}
             </p>
-            {!a.advice_verified && <p className="text-sm text-amber-800">{t('unverified')}</p>}
+            {!a.advice_verified && <p className="text-sm text-amber-900">{t('unverified')}</p>}
             {data.share && <a className="btn-ghost block text-center" href={data.share.whatsapp_url || whatsappUrl(data.share.text)} target="_blank" rel="noreferrer">{t('whatsapp')}</a>}
           </Card>
           <Card>
             {a.reply ? (
-              <p className="text-lg">{t('replied')} <b>{t(a.reply as Key)}</b></p>
+              <p role="status" className="text-lg">{t('replied')} <b>{t(a.reply as Key)}</b></p>
             ) : (
               <>
                 <p className="text-lg font-semibold">{t('whatDidYouDo')}</p>

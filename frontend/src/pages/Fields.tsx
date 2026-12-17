@@ -24,11 +24,11 @@ export default function Fields() {
             {nameOf(CROPS, f.crop, lang)} · {nameOf(STAGES[f.crop] ?? [], f.stage, lang)}
           </p>
           <p className="text-slate-600">{nameOf(DISTRICTS, f.district, lang)}</p>
-          <Link className="btn-primary block text-center" to={`/app/field/${f.field_id}`}>{t('tonight')}</Link>
-          <button className="btn-ghost" onClick={() => setFields(removeField(f.field_id))}>{t('remove')}</button>
+          <Link className="btn-primary block text-center" to={`/app/field/${f.field_id}`} aria-label={`${t('tonight')}: ${nameOf(CROPS, f.crop, lang)} ${nameOf(STAGES[f.crop] ?? [], f.stage, lang)}`}>{t('tonight')}</Link>
+          <button type="button" className="btn-ghost" aria-label={`${t('remove')}: ${nameOf(CROPS, f.crop, lang)} ${nameOf(STAGES[f.crop] ?? [], f.stage, lang)}`} onClick={() => setFields(removeField(f.field_id))}>{t('remove')}</button>
         </Card>
       ))}
-      <Link className="btn-primary block text-center" to="/app/register">+ {t('addField')}</Link>
+      <Link className="btn-primary block text-center" to="/app/register"><span aria-hidden="true">+ </span>{t('addField')}</Link>
     </div>
   )
 }

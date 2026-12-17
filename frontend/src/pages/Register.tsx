@@ -49,10 +49,10 @@ export default function Register() {
     const link = privateLink(saved)
     return (
       <Card>
-        <h1 className="text-2xl font-bold">{t('privateLink')}</h1>
+        <h1 ref={(el) => el?.focus()} tabIndex={-1} className="text-2xl font-bold outline-none">{t('privateLink')}</h1>
         <p className="rounded-lg bg-amber-50 p-3 text-amber-900">{t('privateLinkNote')}</p>
-        <p className="break-all rounded-lg bg-slate-100 p-3 text-sm">{link}</p>
-        <button className="btn-primary" onClick={() => navigator.clipboard?.writeText(link).then(() => setCopied(true))}>
+        <p className="break-all rounded-lg bg-slate-100 p-3 text-sm" lang="en">{link}</p>
+        <button type="button" className="btn-primary" aria-live="polite" onClick={() => navigator.clipboard?.writeText(link).then(() => setCopied(true))}>
           {copied ? t('copied') : t('copy')}
         </button>
         <a className="btn-ghost block text-center" href={whatsappUrl(link)} target="_blank" rel="noreferrer">{t('whatsapp')}</a>
@@ -65,30 +65,30 @@ export default function Register() {
     <form onSubmit={submit} className="space-y-4">
       <h1 className="text-2xl font-bold">{t('register')}</h1>
       <label className="block space-y-1"><span className="text-lg">{t('district')}</span>
-        <select className="field" value={district} onChange={(e) => pickDistrict(e.target.value)}>
+        <select className="field" required value={district} onChange={(e) => pickDistrict(e.target.value)}>
           <option value="">{t('districtPick')}</option>
           {DISTRICTS.map((d) => <option key={d.value} value={d.value}>{d[lang]}</option>)}
         </select>
       </label>
-      <button type="button" className="btn-ghost" onClick={useLocation}>📍 {t('useLocation')}</button>
+      <button type="button" className="btn-ghost" onClick={useLocation}><span aria-hidden="true">📍 </span>{t('useLocation')}</button>
       {msg && <p role="status" className="text-slate-700">{msg}</p>}
       <label className="block space-y-1"><span className="text-lg">{t('crop')}</span>
-        <select className="field" value={crop} onChange={(e) => { setCrop(e.target.value); setStage('') }}>
+        <select className="field" required value={crop} onChange={(e) => { setCrop(e.target.value); setStage('') }}>
           <option value="">–</option>
           {CROPS.map((c) => <option key={c.value} value={c.value}>{c[lang]}</option>)}
         </select>
       </label>
       <label className="block space-y-1"><span className="text-lg">{t('stage')}</span>
-        <select className="field" value={stage} disabled={!crop} onChange={(e) => setStage(e.target.value)}>
+        <select className="field" required value={stage} disabled={!crop} onChange={(e) => setStage(e.target.value)}>
           <option value="">–</option>
           {(STAGES[crop] ?? []).map((s) => <option key={s.value} value={s.value}>{s[lang]}</option>)}
         </select>
       </label>
       <label className="block space-y-1"><span className="text-lg">{t('label')}</span>
-        <input className="field" value={label} onChange={(e) => setLabel(e.target.value)} />
+        <input className="field" autoComplete="off" value={label} onChange={(e) => setLabel(e.target.value)} />
       </label>
       {err && <ErrorBox message={err} />}
-      <button className="btn-primary" disabled={busy}>{busy ? t('loading') : t('save')}</button>
+      <button type="submit" className="btn-primary" disabled={busy}>{busy ? t('loading') : t('save')}</button>
     </form>
   )
 }

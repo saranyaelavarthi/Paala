@@ -1,6 +1,6 @@
 import hi from '../i18n/hi.json'
 import en from '../i18n/en.json'
-import { createContext, useContext, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 
 export type Lang = 'hi' | 'en'
 
@@ -20,6 +20,7 @@ export function translate(lang: Lang, k: Key): string {
 
 export function LangProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Lang>(() => (localStorage.getItem('paala.lang') === 'en' ? 'en' : 'hi'))
+  useEffect(() => { document.documentElement.lang = lang }, [lang])
   const setLang = (l: Lang) => {
     localStorage.setItem('paala.lang', l)
     document.documentElement.lang = l

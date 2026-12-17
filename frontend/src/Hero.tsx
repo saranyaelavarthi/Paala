@@ -61,7 +61,7 @@ export default function Hero() {
       </div>
       <div className="absolute inset-x-3 bottom-3 flex items-end justify-between gap-3">
         <div className="rounded-xl bg-white/90 px-3 py-2 text-slate-900 shadow transition-opacity" style={{ opacity: m >= 2 ? 1 : 0 }}>
-          <p className="text-[10px] font-bold tracking-wider text-slate-500">{tag}</p>
+          <p className="text-xs font-bold tracking-wider text-slate-700">{tag}</p>
           <p className="text-lg font-bold tabular-nums">{s.cardTime}</p>
           {s.stage === 'reply' && (
             <span className="mt-1 flex h-4 items-end gap-0.5" aria-hidden="true">

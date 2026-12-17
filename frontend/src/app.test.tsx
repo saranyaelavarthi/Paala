@@ -80,3 +80,29 @@ describe('hero chart and card', () => {
     expect(scene(300).lamp).toBe(true)
   })
 })
+
+describe('accessibility basics', () => {
+  it('register form: every field has a label and every button has a name', async () => {
+    const Register = (await import('./pages/Register')).default
+    render(
+      <LangProvider>
+        <MemoryRouter><Register /></MemoryRouter>
+      </LangProvider>,
+    )
+    for (const el of screen.getAllByRole('combobox')) expect(el.closest('label')?.textContent?.trim()).toBeTruthy()
+    for (const b of screen.getAllByRole('button')) expect((b.textContent ?? '').trim().length).toBeGreaterThan(0)
+    expect(screen.getByRole('textbox').closest('label')).toBeTruthy()
+  })
+  it('alert page: audio and reply buttons are named', async () => {
+    addField({ field_id: 'f3', token: 't', district: 'jalandhar', crop: 'potato', stage: 'tuber_bulking' })
+    render(
+      <LangProvider>
+        <MemoryRouter initialEntries={['/field/f3']}>
+          <Routes><Route path="/field/:id" element={<AlertPage />} /></Routes>
+        </MemoryRouter>
+      </LangProvider>,
+    )
+    await screen.findByText(hi.irrigated)
+    for (const b of screen.getAllByRole('button')) expect((b.textContent ?? '').trim().length).toBeGreaterThan(0)
+  })
+})
