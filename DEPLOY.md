@@ -90,6 +90,21 @@ It prints a `field_id` and `token` for each field. The token is shown once and i
 - Wait for 17:00 IST or start the state machine by hand in the Step Functions console.
 - First deploy checks: Polly voice `Kajal` (neural) works for hi-IN, and the reply function may call `states:SendTaskSuccess`.
 
+## Off switch and clean-up scripts
+
+Run these yourself from `C:\Users\sridh\code\paala`. Nothing runs them for you.
+
+| Script | What it does |
+|---|---|
+| `.\scripts\paala-off.ps1` | Redeploys with `ScheduleState=DISABLED`. The 17:00 daily check stops. No data is deleted. |
+| `.\scripts\paala-on.ps1` | Redeploys with `ScheduleState=ENABLED`, so the 17:00 check runs again. Add `-AllowedOrigin https://your-site` once you have a real site URL. |
+| `.\scripts\paala-remove-all.ps1` | Prints a warning, then runs `sam delete` for stack `paala` in ap-south-1. This removes the tables (all fields and alerts), the voice-note bucket and every function. It cannot be undone. |
+
+When it is OFF, nothing runs on its own. The API still answers if someone calls it, but no check, no
+voice note and no Step Functions run starts. The only cost is a few KB of stored data in DynamoDB and S3.
+A night that already started before you switched OFF still finishes: each wait has a time limit and the
+longest ends at 06:30 the next morning.
+
 ## Clean up after the hackathon
 
 ```powershell

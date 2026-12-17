@@ -13,6 +13,12 @@ Parameters:
     Default: neural
     AllowedValues: [neural, standard]
 
+  ScheduleState:
+    Type: String
+    Default: ENABLED
+    AllowedValues: [ENABLED, DISABLED]
+    Description: DISABLED stops the daily 17:00 check, so nothing runs on its own
+
   AllowedOrigin:
     Type: String
     Default: http://localhost:5173
@@ -110,6 +116,7 @@ Resources:
           Properties:
             ScheduleExpression: cron(0 17 * * ? *)
             ScheduleExpressionTimezone: Asia/Kolkata
+            State: !Ref ScheduleState
 
   SendAlertFunction:
     Type: AWS::Serverless::Function
