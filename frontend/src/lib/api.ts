@@ -35,9 +35,10 @@ const MOCK_ADVICE: Record<string, { hi: string; en: string }> = {
     en: 'Frost is likely tonight. Do not irrigate the flowering crop. Around midnight, make light smoke on the upwind edge of the field.',
   },
   'potato/tuber_bulking': {
-    hi: 'आज रात पाला पड़ने की संभावना है। शाम को हल्की सिंचाई करें। आधी रात के आसपास खेत की मेड़ पर हल्का धुआँ करें।',
-    en: 'Frost is likely tonight. Give a light irrigation this evening. Around midnight, make light smoke on the edge of the field.',
+    hi: 'आज रात पाला पड़ने की संभावना है। आलू में कूँड़ (नाली) से सिंचाई करने पर पाले का नुकसान काफ़ी हद तक रुकता है, ऐसा बताया गया है।',
+    en: 'Frost is likely tonight. Furrow irrigation has been reported to prevent frost damage in potato to a large extent.',
   },
+
 }
 
 function mockTonight(f: SavedField): TonightResponse {

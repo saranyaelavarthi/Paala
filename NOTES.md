@@ -213,6 +213,7 @@ Needs `X-Field-Token`. Returns tonight's alert, or `"alert": null` if there is n
 - Step 11: `POST /alerts/{field_id}/morning` (token needed, answer yes/no/not_sure) stored on the alert as `morning_answer`; morning screen now calls it. 80 backend tests, 5 frontend tests pass.
 - Step 12: hero restyled from `design/hero-reference.dc.html` (only its style and script were read): added lamp, temperature curve with frost line, alert/reply/morning card with voice wave, twinkling stars. CSS animations switch off under prefers-reduced-motion. 6 frontend tests pass, build passes. Not checked in a real browser.
 - Step 13: new `candidate_source` column in `rules/advice.csv` (and the packaged copy). `source_url` is still `TO VERIFY` on every row. Candidates are weak matches, see Blockers. 80 tests pass.
+- Step 14: advice table edited as you asked. Mustard flowering and pod now have the Krishi Jagran (PAU) `source_url`. Mustard seedling/vegetative got the Tribune PAU link as a second candidate. Potato rows now say furrow irrigation (ICAR abstract wording), smoke and straw removed. Potato `source_url` still `TO VERIFY`.
 
 ## Blockers
 
@@ -225,3 +226,7 @@ Needs `X-Field-Token`. Returns tonight's alert, or `"alert": null` if there is n
   - mustard seedling and vegetative: GBPUAT US Nagar agromet bulletin, 16 Jan 2026 (a state university). It says light irrigation for cold waves, but it is general and not a mustard-seedling rule.
   - mustard flowering ("do not irrigate") and mustard pod: **no official source found.** The only mustard hint was a news quote from the Bharatpur ICAR centre director, "improper irrigation could harm", which is not a rule. Do not treat these two rows as sourced.
   - PAU: general frost advice (light irrigation, covers, smoke in orchards) in a Jan 2026 bulletin, but nothing for potato or mustard, so it is not used.
+- Potato wording comes from the article abstract only. The full text could not be fetched (PDF link gives 404), so nothing about timing or "light" is known. The article is from Indian Farming, vol 64 no 3, year shown as 2014 and 2015.
+- Mustard pod row says "do not give a heavy irrigation", but the PAU advisory you cited is about flowering. The pod row is now marked verified by its source link although the wording is not the same. Please check it.
+- Mustard flowering and pod rows still tell the farmer to make smoke. No source covers that part.
+- The old project rule "potato: light irrigation on frost nights" no longer matches the potato rows. CLAUDE.md was not changed.

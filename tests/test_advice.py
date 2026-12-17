@@ -55,11 +55,12 @@ def test_flowering_mustard_never_says_irrigate():
     assert "सिंचाई न करें" in a.advice_hi
 
 
-def test_potato_advice_includes_light_irrigation():
+def test_potato_advice_is_furrow_irrigation_with_no_smoke():
     for (crop, _), a in load_rules().items():
         if crop == "potato":
-            assert "light irrigation" in a.advice_en.lower()
-            assert "हल्की सिंचाई" in a.advice_hi
+            assert "furrow irrigation" in a.advice_en.lower()
+            assert "कूँड़" in a.advice_hi
+            assert "smoke" not in a.advice_en.lower() and "धुआँ" not in a.advice_hi
 
 
 def test_packaged_copy_matches_repo_rules():
