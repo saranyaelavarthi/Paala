@@ -8,8 +8,8 @@ same voice note and replaces the stored task token with the new one.
 import os
 from datetime import datetime, timezone
 
-from backend.advice import get_advice
-from backend.handlers.common import alerts_table, client, to_dynamo
+from advice import get_advice
+from handlers.common import alerts_table, client, to_dynamo
 
 AUDIO_URL_SECONDS = 24 * 3600
 

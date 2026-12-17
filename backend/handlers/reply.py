@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 
 from boto3.dynamodb.conditions import Key
 
-from backend.handlers.common import REPLY_CHOICES, alerts_table, client, parse_body, response
+from handlers.common import REPLY_CHOICES, alerts_table, client, parse_body, response
 
 
 def find_alert(field_id, alert_date=None):

@@ -1,6 +1,6 @@
 import pytest
 
-from backend.advice import AdviceNotFound, get_advice, load_rules
+from advice import AdviceNotFound, get_advice, load_rules
 
 HEADER = "crop,stage,advice_hi,advice_en,source_url\n"
 
@@ -60,3 +60,11 @@ def test_potato_advice_includes_light_irrigation():
         if crop == "potato":
             assert "light irrigation" in a.advice_en.lower()
             assert "हल्की सिंचाई" in a.advice_hi
+
+
+def test_packaged_copy_matches_repo_rules():
+    from pathlib import Path
+    repo = Path(__file__).resolve().parent.parent
+    canonical = (repo / "rules" / "advice.csv").read_bytes().replace(b"\r\n", b"\n")
+    packaged = (repo / "backend" / "rules" / "advice.csv").read_bytes().replace(b"\r\n", b"\n")
+    assert packaged == canonical, "run: cp rules/advice.csv backend/rules/advice.csv"

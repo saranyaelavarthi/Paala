@@ -17,7 +17,7 @@ Globals:
   Function:
     Runtime: python3.12
     Architectures: [arm64]
-    CodeUri: .
+    CodeUri: backend/
     Timeout: 30
     MemorySize: 256
     Environment:
@@ -73,7 +73,7 @@ Resources:
   RegisterFieldFunction:
     Type: AWS::Serverless::Function
     Properties:
-      Handler: backend.handlers.register_field.handler
+      Handler: handlers.register_field.handler
       Policies:
         - DynamoDBWritePolicy: {TableName: !Ref FieldsTable}
       Events:
@@ -84,7 +84,7 @@ Resources:
   FrostCheckFunction:
     Type: AWS::Serverless::Function
     Properties:
-      Handler: backend.handlers.frost_check.handler
+      Handler: handlers.frost_check.handler
       Timeout: 300
       Environment:
         Variables:
@@ -102,7 +102,7 @@ Resources:
   SendAlertFunction:
     Type: AWS::Serverless::Function
     Properties:
-      Handler: backend.handlers.send_alert.handler
+      Handler: handlers.send_alert.handler
       Environment:
         Variables:
           AUDIO_BUCKET: !Ref AudioBucket
@@ -119,7 +119,7 @@ Resources:
   ReplyFunction:
     Type: AWS::Serverless::Function
     Properties:
-      Handler: backend.handlers.reply.handler
+      Handler: handlers.reply.handler
       Policies:
         - DynamoDBCrudPolicy: {TableName: !Ref AlertsTable}
         - Statement:
@@ -134,7 +134,7 @@ Resources:
   MorningCheckFunction:
     Type: AWS::Serverless::Function
     Properties:
-      Handler: backend.handlers.morning_check.handler
+      Handler: handlers.morning_check.handler
       Policies:
         - DynamoDBCrudPolicy: {TableName: !Ref AlertsTable}
 

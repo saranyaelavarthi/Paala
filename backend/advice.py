@@ -1,5 +1,9 @@
 """Look up frost advice from rules/advice.csv.
 
+Edit rules/advice.csv at the repo root. backend/rules/advice.csv is a copy that gets
+packaged with the Lambdas (each function only ships the backend/ folder). A test
+fails if the two files differ; fix it with: cp rules/advice.csv backend/rules/advice.csv
+
 Advice text comes only from the CSV. If a crop/stage pair is missing we raise
 an error instead of falling back to some made-up text.
 """
@@ -7,7 +11,7 @@ import csv
 from dataclasses import dataclass
 from pathlib import Path
 
-DEFAULT_RULES = Path(__file__).resolve().parent.parent / "rules" / "advice.csv"
+DEFAULT_RULES = Path(__file__).resolve().parent / "rules" / "advice.csv"
 REQUIRED_COLUMNS = ["crop", "stage", "advice_hi", "advice_en", "source_url"]
 UNVERIFIED_MARK = "TO VERIFY"
 

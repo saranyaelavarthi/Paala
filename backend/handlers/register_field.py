@@ -2,8 +2,8 @@
 import uuid
 from datetime import datetime, timezone
 
-from backend.advice import load_rules
-from backend.handlers.common import fields_table, parse_body, response, to_dynamo
+from advice import load_rules
+from handlers.common import fields_table, parse_body, response, to_dynamo
 
 REQUIRED = ("phone", "lat", "lon", "crop", "stage")
 # Rough box around India, to catch swapped or mistyped coordinates.

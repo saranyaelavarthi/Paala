@@ -1,7 +1,7 @@
 import csv
 from urllib.parse import parse_qs, urlparse
 
-from backend.fetch_weather import CSV_COLUMNS, DAILY_VARS, build_url, response_to_rows, write_csv
+from fetch_weather import CSV_COLUMNS, DAILY_VARS, build_url, response_to_rows, write_csv
 
 
 def sample_payload():

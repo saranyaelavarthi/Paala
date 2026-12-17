@@ -1,6 +1,6 @@
 """Download daily historical weather from the Open-Meteo archive API into CSV files.
 
-Usage: python -m backend.fetch_weather [out_dir]
+Usage: python backend/fetch_weather.py [out_dir]
 """
 import csv
 import json

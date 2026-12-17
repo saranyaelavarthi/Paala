@@ -3,7 +3,7 @@ from urllib.parse import parse_qs, urlparse
 
 import pytest
 
-from backend.weather import IST, build_url, night_window, summarize_night
+from weather import IST, build_url, night_window, summarize_night
 
 
 def hourly_payload(start, hours, temp, cloud=10, wind=3, dew=1):

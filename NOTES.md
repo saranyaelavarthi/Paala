@@ -4,14 +4,14 @@
 
 | Part | File | Status |
 |---|---|---|
-| Weather download | `backend/fetch_weather.py` | Done. `python -m backend.fetch_weather` |
+| Weather download | `backend/fetch_weather.py` | Done. `python backend/fetch_weather.py` |
 | Jan 2023 data | `data/jan2023/{hanumangarh,bharatpur,jalandhar}.csv` | 31 days each, no gaps |
 | Advice table | `rules/advice.csv` | Draft. **Every row is `source: TO VERIFY`** |
 | Frost score | `backend/frost.py` | Done |
 | Advice lookup | `backend/advice.py` | Done |
-| Replay | `backend/replay.py` | Done. `python -m backend.replay` |
+| Replay | `backend/replay.py` | Done. `python backend/replay.py` |
 
-Tests: `python -m pip install -r requirements-dev.txt`, then `python -m pytest -q` gives 58 passed.
+Tests: `python -m pip install -r requirements-dev.txt`, then `python -m pytest -q` gives 59 passed.
 
 ## Data
 
@@ -118,6 +118,11 @@ Step Functions (statemachine/frost_alert.asl.json)
 | API | `POST /fields` (register), `POST /alerts/{field_id}/reply` (body `{"choice": "irrigated" \| "covered" \| "skipped"}`) |
 | Handlers | `backend/handlers/` (register_field, frost_check, send_alert, reply, morning_check) |
 | Forecast | `backend/weather.py` |
+| Packaging | every function has `CodeUri: backend/`; handlers are `handlers.<name>.handler` |
+
+Packaging: Lambdas only ship `backend/`. The advice table is edited in `rules/advice.csv`, and
+`backend/rules/advice.csv` is the copy that gets shipped. `test_packaged_copy_matches_repo_rules`
+fails if they differ. To fix it, run `cp rules/advice.csv backend/rules/advice.csv`.
 
 Tests fake every AWS call. DynamoDB and S3 use moto. Polly and Step Functions use botocore's
 Stubber, which also checks the parameters we send. No test reaches AWS or the internet.
@@ -139,6 +144,4 @@ Not done / to check on first deploy:
 - Polly voice `Kajal` with the neural engine for hi-IN in ap-south-1 is assumed. It is a template
   parameter (`PollyVoice`, `PollyEngine`) if it needs to change.
 - `states:SendTaskSuccess` is scoped to the state machine ARN. Confirm it works on first deploy.
-- `CodeUri: .` packages the whole repo (152 KB now, so `rules/advice.csv` is included). Once
-  `frontend/` has `node_modules`, move the Lambda code to its own folder first.
 - Not tested against real AWS. `sam local invoke` needs Docker, which isn't installed.

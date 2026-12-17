@@ -12,7 +12,7 @@ def aws(monkeypatch):
     from botocore.stub import Stubber
     from moto import mock_aws
 
-    from backend.handlers import common, frost_check, reply, send_alert
+    from handlers import common, frost_check, reply, send_alert
 
     # Fake credentials so no test can ever reach a real account.
     for k, v in {

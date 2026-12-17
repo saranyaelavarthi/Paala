@@ -7,8 +7,8 @@ import pytest
 from botocore.response import StreamingBody
 from botocore.stub import ANY
 
-from backend.handlers import frost_check, morning_check, register_field, reply, send_alert
-from backend.weather import IST
+from handlers import frost_check, morning_check, register_field, reply, send_alert
+from weather import IST
 
 FIELD = {"field_id": "f1", "phone": "+910000000000", "lat": 29.58, "lon": 74.32,
          "crop": "mustard", "stage": "flowering", "district": "hanumangarh", "name": ""}

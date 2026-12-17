@@ -5,9 +5,9 @@ import logging
 import os
 from datetime import datetime, time, timedelta, timezone
 
-from backend.frost import frost_score
-from backend.handlers.common import client, fields_table, from_dynamo
-from backend.weather import IST, fetch_hourly, summarize_night
+from frost import frost_score
+from handlers.common import client, fields_table, from_dynamo
+from weather import IST, fetch_hourly, summarize_night
 
 log = logging.getLogger()
 log.setLevel(logging.INFO)

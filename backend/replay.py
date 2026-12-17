@@ -1,6 +1,6 @@
 """Replay the frost score over past daily weather and compare it with news-reported frost.
 
-Usage: python -m backend.replay [data_dir] [truth_csv]
+Usage: python backend/replay.py [data_dir] [truth_csv]
 
 Ground truth is a NEWS-REPORTED WINDOW, not station data: Down To Earth reported
 ground frost damage in north India in mid/late January 2023. The window per
@@ -19,7 +19,7 @@ import sys
 from datetime import date
 from pathlib import Path
 
-from backend.frost import frost_score
+from frost import frost_score
 
 TRUTH_LABEL = "Truth: news-reported frost window (Down To Earth, Jan 2023), NOT station data"
 DEFAULT_TRUTH = Path("data/truth/jan2023_news_frost.csv")

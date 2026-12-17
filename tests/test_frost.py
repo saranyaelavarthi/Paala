@@ -1,6 +1,6 @@
 import pytest
 
-from backend.frost import frost_score
+from frost import frost_score
 
 
 def test_cold_clear_calm_dry_night_is_high():

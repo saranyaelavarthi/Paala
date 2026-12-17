@@ -3,9 +3,9 @@
 and the farmer's reply, so we can review alerts later."""
 from datetime import date, datetime, timezone
 
-from backend.frost import frost_score
-from backend.handlers.common import alerts_table, to_dynamo
-from backend.weather import fetch_hourly, summarize_night
+from frost import frost_score
+from handlers.common import alerts_table, to_dynamo
+from weather import fetch_hourly, summarize_night
 
 
 def handler(event, context, fetch=fetch_hourly):

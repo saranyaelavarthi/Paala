@@ -2,7 +2,7 @@ from datetime import date
 
 import pytest
 
-from backend.replay import TRUTH_LABEL, compare, format_report, load_windows, main, run, score_days
+from replay import TRUTH_LABEL, compare, format_report, load_windows, main, run, score_days
 
 WEATHER_HEADER = "date,district,temperature_2m_min,cloud_cover_mean,wind_speed_10m_mean,dew_point_2m_min\n"
 TRUTH_HEADER = "district,crop,start,end,evidence,source_url\n"
