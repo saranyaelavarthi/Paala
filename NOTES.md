@@ -11,7 +11,7 @@
 | Advice lookup | `backend/advice.py` | Done |
 | Replay | `backend/replay.py` | Done. `python -m backend.replay` |
 
-Tests: `python -m pip install -r requirements-dev.txt`, then `python -m pytest -q` gives 57 passed.
+Tests: `python -m pip install -r requirements-dev.txt`, then `python -m pytest -q` gives 58 passed.
 
 ## Data
 
@@ -39,30 +39,38 @@ Medium or high sends a warning.
 
 ## Replay result (January 2023, checked against news reports)
 
-**Truth is a news-reported window, not station data.** Down To Earth reported ground-frost
-crop damage in north India in mid-January 2023. The window is **16-21 Jan** for all three
-districts, stored in `data/truth/jan2023_news_frost.csv`. The articles give no exact nightly
-dates. The 20 Jan article says damage came "in the last four days" (about 16-19 Jan), so frost
-may not have hit every night in the window. Dates are the morning of each minimum temperature.
+**Truth is a news-reported window, not station data.** The window is **16-21 Jan** for all
+three districts, stored in `data/truth/jan2023_news_frost.csv`. Down To Earth (24 Jan 2023)
+states potato losses from ground frost "owing to the fall in temperatures between January 16
+and 21, 2023" in the Punjab potato belt, naming Jalandhar. It gives no night-by-night dates, so
+frost may not have hit every night in the window. Dates are the morning of each minimum temperature.
 
 | district (crop) | evidence | warned inside window | warned outside window | window nights with no warning |
 |---|---|---|---|---|
-| jalandhar (potato) | named in article text | 3 (16-18 Jan) | 2 (15, 27 Jan) | 3 (19-21 Jan) |
-| hanumangarh (mustard) | named in article text | 2 (16-17 Jan) | 6 (5, 6, 14, 15, 27, 28 Jan) | 4 (18-21 Jan) |
-| bharatpur (mustard) | **weak**: only a photo caption dated 21 Jan | 3 (16-18 Jan) | 2 (5, 8 Jan) | 3 (19-21 Jan) |
+| jalandhar (potato) | article states 16-21 Jan, names Jalandhar | 3 (16-18 Jan) | 2 (15, 27 Jan) | 3 (19-21 Jan) |
+| hanumangarh (mustard) | named in article text (30-35% mustard damage) | 2 (16-17 Jan) | 6 (5, 6, 14, 15, 27, 28 Jan) | 4 (18-21 Jan) |
+| bharatpur (mustard) | **weak evidence: photo caption only** | 3 (16-18 Jan) | 2 (5, 8 Jan) | 3 (19-21 Jan) |
 
 How to read this honestly:
 - The score warned at the start of the reported frost spell in all three districts (16-17 Jan,
   and 18 Jan in two of them).
 - It went quiet for 19-21 Jan everywhere. We can't tell if those were real misses or if the
-  frost had already ended, because the articles don't give night-by-night dates.
+  frost had already ended, because the articles don't give night-by-night dates. For Jalandhar,
+  the article puts all of 16-21 Jan in the frost window, so 19-21 Jan count as nights in the
+  window with no warning.
 - Warnings outside the window are not proven false alarms. The news only covers the damage
   that got reported. Hanumangarh has the most (6), and 14-15 Jan come just before the window.
 - Thresholds were **not** changed after seeing these results. The earlier proxy check
   (min temp ≤2 °C from the same data) was removed because it was circular.
 - Sources:
-  - https://www.downtoearth.org.in/news/climate-change/frost-causes-heavy-damage-to-potato-vegetable-crops-in-north-india-87256 (20 Jan 2023; names Jalandhar and Hanumangarh)
-  - https://www.downtoearth.org.in/amp/story/agriculture/rain-frost-damage-acres-of-mustard-crop-sown-this-rabi-season-87375 (30 Jan 2023; Hanumangarh in the text, Bharatpur only in a photo caption; also mentions rain and hail on 29 Jan)
+  - Jalandhar (potato): https://www.downtoearth.org.in/amp/story/agriculture/ground-frost-causes-damage-to-potato-vegetable-crops-in-north-india-87298
+    (24 Jan 2023; "between January 16 and 21, 2023"; Punjab potato belt incl. Jalandhar)
+  - Hanumangarh (mustard): https://www.downtoearth.org.in/news/climate-change/frost-causes-heavy-damage-to-potato-vegetable-crops-in-north-india-87256
+    (20 Jan 2023; Hanumangarh mustard farmer, 30-35% damage. The 24 Jan article also mentions
+    Hanumangarh mustard damage.)
+  - Bharatpur (mustard): https://www.downtoearth.org.in/amp/story/agriculture/rain-frost-damage-acres-of-mustard-crop-sown-this-rabi-season-87375
+    (30 Jan 2023; Bharatpur appears only in a photo caption dated 21 Jan; this article also
+    mentions rain and hail on 29 Jan)
 
 ## What I could not check
 

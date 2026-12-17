@@ -80,3 +80,11 @@ def test_real_truth_file_covers_three_districts():
     for v in w.values():
         assert v["start"] == date(2023, 1, 16) and v["end"] == date(2023, 1, 21)
         assert v["source_url"].startswith("https://www.downtoearth.org.in/")
+
+
+def test_real_truth_file_sources():
+    w = load_windows()
+    assert w["jalandhar"]["source_url"].endswith("-87298")
+    assert "16 and 21 Jan" in w["jalandhar"]["evidence"]
+    assert w["hanumangarh"]["source_url"].endswith("-87256")
+    assert w["bharatpur"]["evidence"] == "weak evidence: photo caption only"
