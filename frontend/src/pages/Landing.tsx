@@ -75,8 +75,8 @@ export default function Landing() {
           <LangToggle />
         </div>
         <div className="absolute inset-x-0 bottom-0 space-y-3 p-6 text-white">
-          <h1 className="text-3xl font-bold">पाला पड़ने से पहले, आपकी भाषा में चेतावनी</h1>
-          <p className="text-lg">A frost warning for your field, your crop and tonight, spoken in Hindi.</p>
+          <h1 className="text-3xl font-bold">{t('heroHeadline')}</h1>
+          <p className="text-lg">{t('heroSub')}</p>
           <Link to="/app" className="inline-block rounded-xl bg-dawn px-6 py-4 text-lg font-semibold text-night">{t('openApp')}</Link>
         </div>
       </div>
