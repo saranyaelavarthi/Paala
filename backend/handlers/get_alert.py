@@ -11,7 +11,7 @@ import os
 import urllib.parse
 from datetime import datetime, timedelta, timezone
 
-from handlers.common import alerts_table, authorize, client, from_dynamo, response
+from handlers.common import alerts_table, authorize, client, from_dynamo, response, valid_id
 from weather import IST
 
 AUDIO_URL_SECONDS = 6 * 3600
@@ -51,6 +51,8 @@ def audio_url(key):
 
 def handler(event, context, now=None):
     field_id = (event.get("pathParameters") or {}).get("field_id")
+    if not valid_id(field_id):
+        return response(400, {"error": "bad field_id"})
     _, denied = authorize(event, field_id)
     if denied:
         return denied

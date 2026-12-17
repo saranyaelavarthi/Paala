@@ -9,7 +9,8 @@ from datetime import datetime, timezone
 
 from boto3.dynamodb.conditions import Key
 
-from handlers.common import REPLY_CHOICES, alerts_table, authorize, client, parse_body, response
+from handlers.common import (REPLY_CHOICES, alerts_table, authorize, client, parse_body, response,
+                             valid_date, valid_id)
 
 
 def find_alert(field_id, alert_date=None):
@@ -27,12 +28,15 @@ def find_alert(field_id, alert_date=None):
 def handler(event, context):
     field_id = (event.get("pathParameters") or {}).get("field_id")
     body = parse_body(event)
-    if not field_id or body is None:
+    if not valid_id(field_id) or body is None:
         return response(400, {"error": "need field_id in the path and a JSON body"})
+    if body.get("alert_date") is not None and not valid_date(body["alert_date"]):
+        return response(400, {"error": "alert_date must be YYYY-MM-DD"})
     _, denied = authorize(event, field_id)
     if denied:
         return denied
-    choice = str(body.get("choice", "")).strip().lower()
+    choice = body.get("choice", "")
+    choice = choice.strip().lower() if isinstance(choice, str) else None
     if choice not in REPLY_CHOICES:
         return response(400, {"error": f"choice must be one of {', '.join(REPLY_CHOICES)}"})
 

@@ -6,21 +6,23 @@ The answer is stored on the alert next to the farmer's evening reply.
 """
 from datetime import datetime, timezone
 
-from handlers.common import alerts_table, authorize, parse_body, response
+from handlers.common import (MORNING_ANSWERS, alerts_table, authorize, parse_body, response,
+                             valid_date, valid_id)
 from handlers.reply import find_alert
-
-MORNING_ANSWERS = ("yes", "no", "not_sure")
 
 
 def handler(event, context):
     field_id = (event.get("pathParameters") or {}).get("field_id")
     body = parse_body(event)
-    if not field_id or body is None:
+    if not valid_id(field_id) or body is None:
         return response(400, {"error": "need field_id in the path and a JSON body"})
+    if body.get("alert_date") is not None and not valid_date(body["alert_date"]):
+        return response(400, {"error": "alert_date must be YYYY-MM-DD"})
     _, denied = authorize(event, field_id)
     if denied:
         return denied
-    answer = str(body.get("answer", "")).strip().lower()
+    answer = body.get("answer", "")
+    answer = answer.strip().lower() if isinstance(answer, str) else None
     if answer not in MORNING_ANSWERS:
         return response(400, {"error": f"answer must be one of {', '.join(MORNING_ANSWERS)}"})
 

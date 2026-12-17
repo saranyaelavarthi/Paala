@@ -235,3 +235,4 @@ Needs `X-Field-Token`. Returns tonight's alert, or `"alert": null` if there is n
 
 - 1. Advice table: mustard rows now cite the PAU bulletin (Krishi Jagran), light irrigation except flowering (no irrigation), smoke removed; potato unchanged (TO VERIFY). CSV copies, demo data, landing text, tests updated.
 - 2. CLAUDE.md advice rule now matches the table.
+- 3. Security: CORS from ALLOWED_ORIGIN (template parameter AllowedOrigin, default localhost:5173; set it to the Amplify URL on deploy), input checks on crop/stage/district/lat/lon/ids/dates/answers, 4 KB body cap, no token logging. 30 new tests.

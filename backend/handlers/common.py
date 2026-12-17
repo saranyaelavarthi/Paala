@@ -3,7 +3,9 @@ import hashlib
 import hmac
 import json
 import os
+import re
 import secrets
+from datetime import datetime
 from decimal import Decimal
 from functools import lru_cache
 
@@ -11,6 +13,30 @@ import boto3
 
 REPLY_CHOICES = ("irrigated", "covered", "skipped")
 TOKEN_HEADER = "x-field-token"
+MORNING_ANSWERS = ("yes", "no", "not_sure")
+MAX_BODY_BYTES = 4096
+_ID_RE = re.compile(r"[A-Za-z0-9-]{1,64}")
+_DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
+
+
+def allowed_origin():
+    """The one website allowed to call the API from a browser. Set ALLOWED_ORIGIN in the stack."""
+    return os.environ.get("ALLOWED_ORIGIN") or "http://localhost:5173"
+
+
+def valid_id(value):
+    return isinstance(value, str) and _ID_RE.fullmatch(value) is not None
+
+
+def valid_date(value):
+    """YYYY-MM-DD and a real calendar date."""
+    if not isinstance(value, str) or not _DATE_RE.fullmatch(value):
+        return False
+    try:
+        datetime.strptime(value, "%Y-%m-%d")
+    except ValueError:
+        return False
+    return True
 
 
 @lru_cache(maxsize=None)
@@ -49,7 +75,8 @@ def from_dynamo(value):
 def response(status, body):
     return {
         "statusCode": status,
-        "headers": {"Content-Type": "application/json", "Access-Control-Allow-Origin": "*"},
+        "headers": {"Content-Type": "application/json", "Access-Control-Allow-Origin": allowed_origin(),
+                    "Vary": "Origin"},
         "body": json.dumps(body, ensure_ascii=False, default=_json_default),
     }
 
@@ -90,8 +117,11 @@ def authorize(event, field_id):
 
 
 def parse_body(event):
+    raw = event.get("body") or "{}"
+    if not isinstance(raw, str) or len(raw.encode("utf-8")) > MAX_BODY_BYTES:
+        return None
     try:
-        body = json.loads(event.get("body") or "{}")
+        body = json.loads(raw)
     except json.JSONDecodeError:
         return None
     return body if isinstance(body, dict) else None
