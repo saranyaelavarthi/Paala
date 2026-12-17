@@ -49,6 +49,23 @@ def notices(station):
             f"रीप्ले: यह 16 जनवरी 2023 का असली मौसम है, {s['name_hi']}। आज रात का पूर्वानुमान नहीं है।")
 
 
+PAST_HI_PREFIX = "आज रात पाला पड़ने की संभावना है। "
+PAST_EN_PREFIX = "Frost is likely tonight. "
+
+
+def past_tense(advice_hi, advice_en):
+    """Re-word the frame of an advice row for a night that is over. The advice itself
+    (the rest of the sentence from rules/advice.csv) is kept word for word, except that
+    "this evening" becomes "that evening"."""
+    if advice_hi.startswith(PAST_HI_PREFIX):
+        hi = "उस रात पाला पड़ने की संभावना थी। उस समय सलाह यह होती: " + advice_hi[len(PAST_HI_PREFIX):]
+    else:
+        hi = "उस रात की सलाह: " + advice_hi
+    rest = advice_en[len(PAST_EN_PREFIX):] if advice_en.startswith(PAST_EN_PREFIX) else advice_en
+    en = "On that night frost was likely. The advice then would have been: " + rest.replace("this evening", "that evening")
+    return hi, en
+
+
 def take_replay_slot(field_id, day):
     """Count one replay for this field today. Returns False when the daily cap is used up."""
     table = fields_table()

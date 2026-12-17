@@ -74,8 +74,12 @@ def handler(event, context):
 
     advice = get_advice(field["crop"], field["stage"])
     replay = event.get("replay")
-    # A replay says so first, in the voice note too.
-    spoken = f"{replay['notice_hi']} {advice.advice_hi}" if replay else advice.advice_hi
+    advice_hi, advice_en = advice.advice_hi, advice.advice_en
+    if replay:
+        # A replay is about a night that is over: past tense, and it says so first (voice note too).
+        from handlers.replay_field import past_tense
+        advice_hi, advice_en = past_tense(advice_hi, advice_en)
+    spoken = f"{replay['notice_hi']} {advice_hi}" if replay else advice_hi
     synthesize_to_s3(spoken, key)
     table.put_item(Item=to_dynamo({
         "field_id": field["field_id"],
@@ -83,8 +87,8 @@ def handler(event, context):
         "crop": field["crop"],
         "stage": field["stage"],
         "score": event["score"],
-        "advice_hi": advice.advice_hi,
-        "advice_en": advice.advice_en,
+        "advice_hi": advice_hi,
+        "advice_en": advice_en,
         "source_url": advice.source_url,
         "advice_verified": advice.verified,
         "audio_key": key,

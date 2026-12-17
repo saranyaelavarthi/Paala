@@ -50,10 +50,21 @@ const MOCK_REPLAY = {
   hanumangarh: { score: 68, level: 'medium' as const, en: 'Hanumangarh', hi: 'हनुमानगढ़' },
 }
 
+// Same re-wording the backend does for a replay night (backend/handlers/replay_field.py).
+function pastTense(a: { hi: string; en: string }) {
+  const hiP = 'आज रात पाला पड़ने की संभावना है। '
+  const enP = 'Frost is likely tonight. '
+  return {
+    hi: a.hi.startsWith(hiP) ? 'उस रात पाला पड़ने की संभावना थी। उस समय सलाह यह होती: ' + a.hi.slice(hiP.length) : 'उस रात की सलाह: ' + a.hi,
+    en: 'On that night frost was likely. The advice then would have been: ' + (a.en.startsWith(enP) ? a.en.slice(enP.length) : a.en).replace('this evening', 'that evening'),
+  }
+}
+
 function mockTonight(f: SavedField): TonightResponse {
-  const a = MOCK_ADVICE[`${f.crop}/${f.stage}`] ?? MOCK_ADVICE['mustard/flowering']
+  const base = MOCK_ADVICE[`${f.crop}/${f.stage}`] ?? MOCK_ADVICE['mustard/flowering']
   const reply = localStorage.getItem(`paala.mock.reply.${f.field_id}`)
   const rp = localStorage.getItem(`paala.mock.replay.${f.field_id}`) ? MOCK_REPLAY[f.crop === 'potato' ? 'jalandhar' : 'hanumangarh'] : null
+  const a = rp ? { ...base, ...pastTense(base) } : base
   return {
     field_id: f.field_id,
     alert_date: new Date().toISOString().slice(0, 10),

@@ -27,6 +27,7 @@ export default function Demo() {
         <p className="rounded-lg bg-amber-100 px-3 py-1 text-center text-sm text-amber-900">{t('demoNote')}</p>
         <p className="text-slate-700">{t('demoStep')} {step + 1} {t('demoOf')} {STEPS.length}</p>
         <h2 className="text-xl font-semibold">{t(s.title)}</h2>
+        {replay && step === 0 && <p className="text-lg font-semibold">{t('replayHeading')}</p>}
         <p className="text-lg">{t(s.text)}</p>
         <p className="text-slate-700">{t('demoField')}</p>
 
@@ -44,7 +45,7 @@ export default function Demo() {
             </Card>
             <Card>
               <p className="text-slate-600">{t('advice')}</p>
-              <p className="text-xl leading-relaxed">{lang === 'hi' ? t('demoAdviceHi') : t('demoAdviceEn')}</p>
+              <p className="text-xl leading-relaxed">{replay ? (lang === 'hi' ? t('demoReplayAdviceHi') : t('demoReplayAdviceEn')) : (lang === 'hi' ? t('demoAdviceHi') : t('demoAdviceEn'))}</p>
               <p className="text-sm text-slate-600">{t('source')}: <a className="break-all underline" href={SOURCE} target="_blank" rel="noreferrer">{SOURCE}</a></p>
             </Card>
           </>

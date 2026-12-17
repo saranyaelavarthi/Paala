@@ -45,3 +45,7 @@ def test_replay_and_run_id_are_passed_to_send_alert():
     for name in ("SendAlert", "SendReminder"):
         p = S[name]["Parameters"]["Payload"]
         assert p["replay.$"] == "$.replay" and p["run_id.$"] == "$$.Execution.Name"
+
+
+def test_morning_check_gets_replay_flag():
+    assert S["MorningCheck"]["Parameters"]["Payload"]["replay.$"] == "$.replay"

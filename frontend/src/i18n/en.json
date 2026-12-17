@@ -85,5 +85,8 @@
  "replayWait": "The replay is on its way. The alert appears in a few seconds.",
  "replayBadge": "REPLAY",
  "demoReplayNotice": "Replay: real weather from 16 Jan 2023, Hanumangarh. Not tonight's forecast.",
- "demoReplayRisk": "Medium (68/100)"
+ "demoReplayRisk": "Medium (68/100)",
+ "replayHeading": "Night of 16 Jan 2023",
+ "demoReplayAdviceEn": "On that night frost was likely. The advice then would have been: Do not irrigate the flowering crop.",
+ "demoReplayAdviceHi": "उस रात पाला पड़ने की संभावना थी। उस समय सलाह यह होती: फूल वाली सरसों में सिंचाई न करें।"
 }

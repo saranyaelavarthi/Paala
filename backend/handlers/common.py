@@ -10,6 +10,7 @@ from decimal import Decimal
 from functools import lru_cache
 
 import boto3
+from botocore.config import Config
 
 REPLY_CHOICES = ("irrigated", "covered", "skipped")
 TOKEN_HEADER = "x-field-token"
@@ -39,8 +40,21 @@ def valid_date(value):
     return True
 
 
+REGION = "ap-south-1"
+
+
+def region():
+    return os.environ.get("AWS_REGION") or os.environ.get("AWS_DEFAULT_REGION") or REGION
+
+
 @lru_cache(maxsize=None)
 def client(name):
+    if name == "s3":
+        # Presigned links must name the regional host and use signature v4, otherwise
+        # S3 answers 307 / AuthorizationQueryParametersError and the voice note will not play.
+        r = region()
+        return boto3.client("s3", region_name=r, endpoint_url=f"https://s3.{r}.amazonaws.com",
+                            config=Config(signature_version="s3v4", s3={"addressing_style": "virtual"}))
     return boto3.client(name)
 
 

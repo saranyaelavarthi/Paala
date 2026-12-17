@@ -74,7 +74,7 @@ export default function AlertPage() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-bold">{t('tonight')}</h1>
+      <h1 className="text-2xl font-bold">{a?.replay ? t('replayHeading') : t('tonight')}</h1>
       {!a ? (
         <Card><p className="text-lg">{t('noAlert')}</p></Card>
       ) : (

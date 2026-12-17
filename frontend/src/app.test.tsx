@@ -141,3 +141,20 @@ describe('replay', () => {
     expect(screen.getByRole('note').textContent).toContain(hi.demoReplayNotice)
   })
 })
+
+describe('replay wording', () => {
+  it('uses the night heading and past tense on the alert screen (mock API)', async () => {
+    addField({ field_id: 'f3', token: 't', district: 'hanumangarh', crop: 'mustard', stage: 'flowering' })
+    render(
+      <LangProvider>
+        <MemoryRouter initialEntries={['/app/field/f3']}>
+          <Routes><Route path="/app/field/:id" element={<AlertPage />} /></Routes>
+        </MemoryRouter>
+      </LangProvider>,
+    )
+    fireEvent.click(await screen.findByRole('button', { name: hi.replayBtn }))
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(hi.replayHeading))
+    expect(screen.getByText(/उस रात पाला पड़ने की संभावना थी/)).toBeTruthy()
+    expect(screen.queryByText(/आज रात पाला/)).toBeNull()
+  })
+})

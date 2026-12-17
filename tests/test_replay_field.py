@@ -150,3 +150,83 @@ def test_old_run_cannot_take_over_a_newer_replays_token(aws):
     send_alert.handler({**alert_event(task_token="old", reminder=True), "run_id": "run-old"}, None)
     item = aws["alerts"].get_item(Key={"field_id": "f1", "alert_date": "2026-12-17"})["Item"]
     assert item["task_token"] == "new" and item["status"] == "sent"
+
+
+# ---------- voice link, past tense and the replay morning check ----------
+
+
+def test_presigned_voice_link_uses_regional_host_and_v4(monkeypatch):
+    from handlers import common
+    for k, v in {"AWS_ACCESS_KEY_ID": "testing", "AWS_SECRET_ACCESS_KEY": "testing",
+                 "AWS_DEFAULT_REGION": "ap-south-1"}.items():
+        monkeypatch.setenv(k, v)
+    monkeypatch.delenv("AWS_SESSION_TOKEN", raising=False)
+    common.client.cache_clear()
+    try:
+        url = common.client("s3").generate_presigned_url(
+            "get_object", Params={"Bucket": "paala-audio", "Key": "audio/f1/x.mp3"}, ExpiresIn=60)
+    finally:
+        common.client.cache_clear()
+    assert url.startswith("https://paala-audio.s3.ap-south-1.amazonaws.com/audio/f1/x.mp3?")
+    assert "X-Amz-Algorithm=AWS4-HMAC-SHA256" in url and "ap-south-1%2Fs3%2Faws4_request" in url
+
+
+def test_every_advice_row_has_a_past_tense_version_that_keeps_the_advice():
+    rows = list(csv.DictReader(open(ROOT / "backend/rules/advice.csv", encoding="utf-8")))
+    assert rows
+    for r in rows:
+        hi, en = replay_field.past_tense(r["advice_hi"], r["advice_en"])
+        assert r["advice_hi"].startswith(replay_field.PAST_HI_PREFIX)
+        assert hi.startswith("उस रात पाला पड़ने की संभावना थी")
+        assert "आज रात" not in hi and "tonight" not in en.lower() and "this evening" not in en
+        assert r["advice_hi"][len(replay_field.PAST_HI_PREFIX):] in hi
+        assert en.startswith("On that night frost was likely.")
+
+
+def test_replay_voice_note_and_alert_use_past_tense(aws):
+    audio = b"ID3"
+    aws["stubs"]["polly"].add_response(
+        "synthesize_speech",
+        {"AudioStream": StreamingBody(io.BytesIO(audio), len(audio)), "ContentType": "audio/mpeg"},
+        {"Text": ANY, "OutputFormat": "mp3", "VoiceId": "Kajal", "Engine": "neural", "LanguageCode": "hi-IN"})
+    spoken = {}
+    import handlers.send_alert as sa
+    real = sa.synthesize_to_s3
+    sa.synthesize_to_s3 = lambda text, key: (spoken.setdefault("t", text), real(text, key))[1]
+    try:
+        send_alert.handler(alert_event(), None)
+    finally:
+        sa.synthesize_to_s3 = real
+    notice = alert_event()["replay"]["notice_hi"]
+    assert spoken["t"].startswith(notice)
+    advice_part = spoken["t"][len(notice):]
+    assert "उस रात पाला पड़ने की संभावना थी" in advice_part and "आज रात" not in advice_part
+    item = aws["alerts"].get_item(Key={"field_id": "f1", "alert_date": "2026-12-17"})["Item"]
+    assert item["advice_en"].startswith("On that night frost was likely.")
+    assert aws["s3"].head_object(Bucket="audio", Key=item["audio_key"])["ContentType"] == "audio/mpeg"
+
+
+def test_share_text_heading_names_the_replay_night(aws):
+    put_fields(aws, FIELD)
+    aws["alerts"].put_item(Item={
+        "field_id": "f1", "alert_date": "2026-12-17", "score": {"score": 68, "level": "medium"},
+        "advice_hi": "हिंदी", "advice_en": "English", "source_url": "x", "audio_key": "a.mp3",
+        "status": "sent", "replay": alert_event()["replay"]})
+    text = body_of(get_alert.handler(api_event({}, "f1"), None, now=NOW))["share"]["text"]
+    assert "16 जनवरी 2023 की रात" in text and "night of 16 Jan 2023" in text and "2026-12-17" not in text
+
+
+def test_replay_morning_check_is_labelled_and_stores_no_weather(aws):
+    from handlers import morning_check
+    aws["alerts"].put_item(Item={"field_id": "f1", "alert_date": "2026-12-17", "status": "sent", "task_token": "t"})
+
+    def no_fetch(*a, **k):
+        raise AssertionError("a replay must not fetch tonight's weather")
+
+    out = morning_check.handler({"field": FIELD, "alert_date": "2026-12-17", "reply": {"reply": "covered"},
+                                 "replay": alert_event()["replay"]}, None, fetch=no_fetch)
+    assert out["replay"] is True
+    item = aws["alerts"].get_item(Key={"field_id": "f1", "alert_date": "2026-12-17"})["Item"]
+    assert item["morning_check_label"].startswith("Replay morning check")
+    assert item["reply"] == "covered" and item["status"] == "checked"
+    assert not any(k.startswith("observed") for k in item) and "task_token" not in item

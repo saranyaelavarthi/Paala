@@ -28,8 +28,10 @@ def tonight(now):
 def share_text(alert):
     level = alert["score"]["level"]
     replay = alert.get("replay")
+    heading = ("रीप्ले: 16 जनवरी 2023 की रात / Replay: night of 16 Jan 2023" if replay
+               else f"पाला चेतावनी / Frost warning ({alert['alert_date']})")
     lines = ([replay["notice_hi"], replay["notice_en"]] if replay else []) + [
-        f"पाला चेतावनी / Frost warning ({alert['alert_date']})",
+        heading,
         f"खतरा / Risk: {LEVEL_HI.get(level, level)} / {level}",
         alert["advice_hi"],
         alert["advice_en"],

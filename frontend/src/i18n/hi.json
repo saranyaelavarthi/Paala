@@ -85,5 +85,8 @@
  "replayWait": "रीप्ले चल रहा है। अलर्ट कुछ सेकंड में दिखेगा।",
  "replayBadge": "रीप्ले",
  "demoReplayNotice": "रीप्ले: यह 16 जनवरी 2023 का असली मौसम है, हनुमानगढ़। आज रात का पूर्वानुमान नहीं है।",
- "demoReplayRisk": "मध्यम (68/100)"
+ "demoReplayRisk": "मध्यम (68/100)",
+ "replayHeading": "16 जनवरी 2023 की रात",
+ "demoReplayAdviceHi": "उस रात पाला पड़ने की संभावना थी। उस समय सलाह यह होती: फूल वाली सरसों में सिंचाई न करें।",
+ "demoReplayAdviceEn": "On that night frost was likely. The advice then would have been: Do not irrigate the flowering crop."
 }

@@ -66,6 +66,7 @@
         "Payload": {
           "field.$": "$.field",
           "alert_date.$": "$.alert_date",
+          "replay.$": "$.replay",
           "reply.$": "$.reply"
         }
       },
