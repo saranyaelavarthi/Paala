@@ -191,9 +191,12 @@ Needs `X-Field-Token`. Returns tonight's alert, or `"alert": null` if there is n
 - Task 3: `frontend/` scaffolded (Vite, React, TypeScript, Tailwind 3, React Router with hash routes).
 - Task 4: farmer screens in Hindi with English toggle. `VITE_MOCK=1` (or no `VITE_API_URL`) uses sample data.
   Set `VITE_API_URL` to the API base later (see `frontend/env.example`).
+- Task 5: volunteer mode is the `/app` field list: many fields saved in one browser, optional label kept on the phone only, remove button.
+- Task 6: landing page (hero placeholder, problem, same night opposite advice, Paala vs Meghdoot, replay table with misses, AWS, limits).
 
 ## Blockers
 
 - The backend has no endpoint for the morning yes/no/not sure answer. The screen keeps it on the phone only.
 - All Hindi text in the app is a first draft and needs a native speaker.
 - The mock alert uses advice text copied from `rules/advice.csv`, with its `TO VERIFY` source.
+- The Meghdoot line on the landing page is from memory (district-level advisory app). Check it before showing it to anyone.
