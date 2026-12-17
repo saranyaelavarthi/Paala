@@ -87,8 +87,8 @@ export default function Landing() {
 
       <Section title="Same night, opposite advice">
         <div className="grid gap-3 sm:grid-cols-2">
-          <div className="rounded-xl bg-white p-4 shadow"><b>Flowering mustard</b><p>Do not irrigate. Light smoke on the upwind edge around midnight.</p></div>
-          <div className="rounded-xl bg-white p-4 shadow"><b>Potato</b><p>Give a light irrigation in the evening. Light smoke around midnight.</p></div>
+          <div className="rounded-xl bg-white p-4 shadow"><b>Flowering mustard</b><p>Do not irrigate.</p></div>
+          <div className="rounded-xl bg-white p-4 shadow"><b>Potato</b><p>Furrow irrigation has been reported to prevent frost damage.</p></div>
         </div>
         <p className="text-sm text-slate-600">Advice comes only from our advice table. Every row still has its source marked “to verify”.</p>
       </Section>

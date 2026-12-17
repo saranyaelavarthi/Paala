@@ -55,6 +55,16 @@ def test_flowering_mustard_never_says_irrigate():
     assert "सिंचाई न करें" in a.advice_hi
 
 
+def test_mustard_light_irrigation_except_flowering_and_no_smoke():
+    for (crop, stage), a in load_rules().items():
+        if crop != "mustard":
+            continue
+        assert a.verified and a.source_url.startswith("https://www.krishijagran.com/")
+        assert "smoke" not in a.advice_en.lower() and "धुआँ" not in a.advice_hi
+        if stage != "flowering":
+            assert "light irrigation" in a.advice_en.lower()
+
+
 def test_potato_advice_is_furrow_irrigation_with_no_smoke():
     for (crop, _), a in load_rules().items():
         if crop == "potato":

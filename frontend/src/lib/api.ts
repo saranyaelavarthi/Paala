@@ -29,14 +29,16 @@ const env = import.meta.env
 export const isMock = (): boolean => env.VITE_MOCK === '1' || !env.VITE_API_URL
 
 // ---- mock (sample data; advice text is copied from rules/advice.csv) ----
-const MOCK_ADVICE: Record<string, { hi: string; en: string }> = {
+const MOCK_ADVICE: Record<string, { hi: string; en: string; src: string }> = {
   'mustard/flowering': {
-    hi: 'आज रात पाला पड़ने की संभावना है। फूल वाली सरसों में सिंचाई न करें। आधी रात के आसपास खेत की मेड़ पर, हवा की दिशा से, हल्का धुआँ करें।',
-    en: 'Frost is likely tonight. Do not irrigate the flowering crop. Around midnight, make light smoke on the upwind edge of the field.',
+    hi: 'आज रात पाला पड़ने की संभावना है। फूल वाली सरसों में सिंचाई न करें।',
+    en: 'Frost is likely tonight. Do not irrigate the flowering crop.',
+    src: 'https://www.krishijagran.com/agriculture-world/pau-issues-advisory-for-farmers-warns-against-upcoming-cold-wave-week/',
   },
   'potato/tuber_bulking': {
     hi: 'आज रात पाला पड़ने की संभावना है। आलू में कूँड़ (नाली) से सिंचाई करने पर पाले का नुकसान काफ़ी हद तक रुकता है, ऐसा बताया गया है।',
     en: 'Frost is likely tonight. Furrow irrigation has been reported to prevent frost damage in potato to a large extent.',
+    src: 'source: TO VERIFY',
   },
 
 }
@@ -51,8 +53,8 @@ function mockTonight(f: SavedField): TonightResponse {
       risk: { score: 75, level: 'high' },
       advice_hi: a.hi,
       advice_en: a.en,
-      source_url: 'source: TO VERIFY',
-      advice_verified: false,
+      source_url: a.src,
+      advice_verified: !a.src.includes('TO VERIFY'),
       audio_url: null,
       status: reply ? 'replied' : 'sent',
       reply,

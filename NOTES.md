@@ -230,3 +230,7 @@ Needs `X-Field-Token`. Returns tonight's alert, or `"alert": null` if there is n
 - Mustard pod row says "do not give a heavy irrigation", but the PAU advisory you cited is about flowering. The pod row is now marked verified by its source link although the wording is not the same. Please check it.
 - Mustard flowering and pod rows still tell the farmer to make smoke. No source covers that part.
 - The old project rule "potato: light irrigation on frost nights" no longer matches the potato rows. CLAUDE.md was not changed.
+
+## Progress log (TASKS.md)
+
+- 1. Advice table: mustard rows now cite the PAU bulletin (Krishi Jagran), light irrigation except flowering (no irrigation), smoke removed; potato unchanged (TO VERIFY). CSV copies, demo data, landing text, tests updated.
