@@ -14,7 +14,7 @@ Hindi voice note (Polly, hi-IN) -> farmer taps Irrigated / Covered / Skipped ->
 
 ## Rules
 - Advice comes ONLY from rules/advice.csv (crop, stage, advice_hi, advice_en, source_url). Never invent farming advice.
-- Flowering mustard: do NOT irrigate. Potato: light irrigation on frost nights.
+- Mustard: seedling, vegetative and pod = light irrigation on frost nights; flowering = do NOT irrigate (source: PAU bulletin via Krishi Jagran). No smoke advice. Potato: furrow irrigation, wording from ICAR; source_url still TO VERIFY.
 - Replay: backend/replay.py runs the scoring on data/jan2023 and reports hits, misses and false alarms honestly. Never tune thresholds to hide misses.
 - Write pytest tests for every backend module and run them after each change.
 - Small commits with clear technical messages. No AI or tool mentions in commits or code comments.

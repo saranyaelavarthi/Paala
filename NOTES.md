@@ -234,3 +234,4 @@ Needs `X-Field-Token`. Returns tonight's alert, or `"alert": null` if there is n
 ## Progress log (TASKS.md)
 
 - 1. Advice table: mustard rows now cite the PAU bulletin (Krishi Jagran), light irrigation except flowering (no irrigation), smoke removed; potato unchanged (TO VERIFY). CSV copies, demo data, landing text, tests updated.
+- 2. CLAUDE.md advice rule now matches the table.
