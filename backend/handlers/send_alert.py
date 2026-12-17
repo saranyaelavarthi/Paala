@@ -63,7 +63,6 @@ def handler(event, context):
     table.put_item(Item=to_dynamo({
         "field_id": field["field_id"],
         "alert_date": alert_date,
-        "phone": field["phone"],
         "crop": field["crop"],
         "stage": field["stage"],
         "score": event["score"],
@@ -75,5 +74,4 @@ def handler(event, context):
         "status": "sent",
         "sent_at": now,
     }))
-    # Delivery to the farmer's phone is not built yet; the link is returned and logged.
     return {"audio_url": audio_url(key), "reminder": False}

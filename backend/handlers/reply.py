@@ -2,13 +2,14 @@
 
 Body: {"choice": "irrigated" | "covered" | "skipped", "alert_date": "YYYY-MM-DD" (optional)}.
 Without alert_date we use the field's latest alert.
+Needs the field's token in the X-Field-Token header.
 """
 import json
 from datetime import datetime, timezone
 
 from boto3.dynamodb.conditions import Key
 
-from handlers.common import REPLY_CHOICES, alerts_table, client, parse_body, response
+from handlers.common import REPLY_CHOICES, alerts_table, authorize, client, parse_body, response
 
 
 def find_alert(field_id, alert_date=None):
@@ -28,6 +29,9 @@ def handler(event, context):
     body = parse_body(event)
     if not field_id or body is None:
         return response(400, {"error": "need field_id in the path and a JSON body"})
+    _, denied = authorize(event, field_id)
+    if denied:
+        return denied
     choice = str(body.get("choice", "")).strip().lower()
     if choice not in REPLY_CHOICES:
         return response(400, {"error": f"choice must be one of {', '.join(REPLY_CHOICES)}"})

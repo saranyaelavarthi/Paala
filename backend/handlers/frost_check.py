@@ -6,7 +6,7 @@ import os
 from datetime import datetime, time, timedelta, timezone
 
 from frost import frost_score
-from handlers.common import client, fields_table, from_dynamo
+from handlers.common import client, fields_table, from_dynamo, public_field
 from weather import IST, fetch_hourly, summarize_night
 
 log = logging.getLogger()
@@ -43,7 +43,8 @@ def all_fields():
     while "LastEvaluatedKey" in resp:
         resp = table.scan(ExclusiveStartKey=resp["LastEvaluatedKey"])
         items += resp["Items"]
-    return [from_dynamo(i) for i in items]
+    # The token hash stays in DynamoDB; it must not end up in workflow input or logs.
+    return [public_field(from_dynamo(i)) for i in items]
 
 
 def check_field(field, now, fetch=fetch_hourly):

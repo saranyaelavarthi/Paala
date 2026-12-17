@@ -1,11 +1,16 @@
-"""POST /fields: register a farmer's field (location + crop + stage)."""
+"""POST /fields: register a farmer's field (location + crop + stage).
+
+Returns the field id and a secret token. The token is shown once: we store only
+its hash, and every later request about this field must send it in the
+X-Field-Token header. No phone number is collected.
+"""
 import uuid
 from datetime import datetime, timezone
 
 from advice import load_rules
-from handlers.common import fields_table, parse_body, response, to_dynamo
+from handlers.common import fields_table, hash_token, new_token, parse_body, response, to_dynamo
 
-REQUIRED = ("phone", "lat", "lon", "crop", "stage")
+REQUIRED = ("lat", "lon", "crop", "stage")
 # Rough box around India, to catch swapped or mistyped coordinates.
 LAT_RANGE = (6.0, 38.0)
 LON_RANGE = (68.0, 98.0)
@@ -34,9 +39,10 @@ def handler(event, context):
     error = validate(body, load_rules())
     if error:
         return response(400, {"error": error})
+    token = new_token()
     item = {
         "field_id": str(uuid.uuid4()),
-        "phone": str(body["phone"]).strip(),
+        "token_hash": hash_token(token),
         "name": str(body.get("name", "")).strip(),
         "district": str(body.get("district", "")).strip(),
         "lat": float(body["lat"]),
@@ -46,4 +52,4 @@ def handler(event, context):
         "created_at": datetime.now(timezone.utc).isoformat(),
     }
     fields_table().put_item(Item=to_dynamo(item))
-    return response(201, {"field_id": item["field_id"]})
+    return response(201, {"field_id": item["field_id"], "token": token})

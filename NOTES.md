@@ -11,7 +11,7 @@
 | Advice lookup | `backend/advice.py` | Done |
 | Replay | `backend/replay.py` | Done. `python backend/replay.py` |
 
-Tests: `python -m pip install -r requirements-dev.txt`, then `python -m pytest -q` gives 59 passed.
+Tests: `python -m pip install -r requirements-dev.txt`, then `python -m pytest -q` gives 65 passed.
 
 ## Data
 
@@ -115,7 +115,7 @@ Step Functions (statemachine/frost_alert.asl.json)
 | Template / config | `template.yaml`, `samconfig.toml` (stack `paala`, region ap-south-1) |
 | Tables | `FieldsTable` (key `field_id`), `AlertsTable` (keys `field_id` + `alert_date`) |
 | Voice notes | `AudioBucket`, private, files deleted after 30 days, shared by a 24 h presigned link |
-| API | `POST /fields` (register), `POST /alerts/{field_id}/reply` (body `{"choice": "irrigated" \| "covered" \| "skipped"}`) |
+| API | `POST /fields` (register, returns `field_id` + `token`), `POST /alerts/{field_id}/reply` (body `{"choice": "irrigated" \| "covered" \| "skipped"}`, needs token) |
 | Handlers | `backend/handlers/` (register_field, frost_check, send_alert, reply, morning_check) |
 | Forecast | `backend/weather.py` |
 | Packaging | every function has `CodeUri: backend/`; handlers are `handlers.<name>.handler` |
@@ -139,9 +139,24 @@ Choices worth knowing:
 Not done / to check on first deploy:
 - **Nothing reaches the farmer yet.** The voice note link is saved and returned, but no
   SMS/WhatsApp/call channel is built.
-- **The API has no login.** Anyone with the URL can register fields or reply. Add auth (API key
-  or Cognito) before real farmers use it. Phone numbers are personal data.
+- Throttling is for the whole stage (10 requests/s, bursts of 20), shared by all clients. Limits
+  per farmer would need API keys with usage plans or a WAF rate rule.
+- Anyone can still call `POST /fields` (no sign-up). Throttling limits abuse, but does not stop it.
 - Polly voice `Kajal` with the neural engine for hi-IN in ap-south-1 is assumed. It is a template
   parameter (`PollyVoice`, `PollyEngine`) if it needs to change.
 - `states:SendTaskSuccess` is scoped to the state machine ARN. Confirm it works on first deploy.
 - Not tested against real AWS. `sam local invoke` needs Docker, which isn't installed.
+
+## Privacy and access
+
+- **No phone numbers.** We don't ask for them or store them. If a client sends one, it is ignored.
+- `POST /fields` returns a `field_id` and a random secret `token` (32 bytes). The token is
+  shown **once**. DynamoDB keeps only its SHA-256 hash (`token_hash`). The farmer's device must
+  keep the token. If it is lost, register the field again.
+- Every request about a field after that (reply now; the alert read in the next section) must send
+  `X-Field-Token: <token>`. A missing token gives 401. A wrong token gives 403. An unknown field
+  also gives 403, so nobody can probe which field ids exist. Tokens are compared in constant time.
+- The token hash is removed before field data goes into Step Functions, so it never appears in
+  workflow history or logs.
+- API Gateway throttling: 10 requests/s, bursts of 20, across the whole `prod` stage.
+- Optional fields still kept: `name` and `district`. Both are free text and neither is required.

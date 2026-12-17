@@ -8,16 +8,20 @@ from botocore.response import StreamingBody
 from botocore.stub import ANY
 
 from handlers import frost_check, morning_check, register_field, reply, send_alert
+from handlers.common import hash_token
 from weather import IST
 
-FIELD = {"field_id": "f1", "phone": "+910000000000", "lat": 29.58, "lon": 74.32,
+TOKEN = "secret-token-f1"
+FIELD = {"field_id": "f1", "lat": 29.58, "lon": 74.32,
          "crop": "mustard", "stage": "flowering", "district": "hanumangarh", "name": ""}
 
 
-def api_event(body, field_id=None):
-    e = {"body": body if isinstance(body, str) else json.dumps(body)}
+def api_event(body, field_id=None, token=TOKEN):
+    e = {"body": body if isinstance(body, str) else json.dumps(body), "headers": {}}
     if field_id:
         e["pathParameters"] = {"field_id": field_id}
+    if token:
+        e["headers"]["X-Field-Token"] = token
     return e
 
 
@@ -35,19 +39,39 @@ def night_payload(evening, temp, cloud=0, wind=2, dew=-2):
 
 # ---------- register_field ----------
 
-def test_register_field_stores_item(aws):
+def test_register_field_stores_item_and_only_a_token_hash(aws):
     resp = register_field.handler(api_event(
-        {"phone": "+910000000000", "lat": 31.33, "lon": 75.58, "crop": "Potato", "stage": "emergence"}), None)
+        {"lat": 31.33, "lon": 75.58, "crop": "Potato", "stage": "emergence"}, token=None), None)
     assert resp["statusCode"] == 201
-    item = aws["fields"].get_item(Key={"field_id": body_of(resp)["field_id"]})["Item"]
+    out = body_of(resp)
+    assert len(out["token"]) >= 40
+    item = aws["fields"].get_item(Key={"field_id": out["field_id"]})["Item"]
     assert item["crop"] == "potato" and item["lat"] == Decimal("31.33")
+    assert item["token_hash"] == hash_token(out["token"])
+    assert out["token"] not in json.dumps(item, default=str)
+    assert "phone" not in item
+
+
+def test_register_field_ignores_phone_number(aws):
+    resp = register_field.handler(api_event(
+        {"phone": "+911234567890", "lat": 31.33, "lon": 75.58, "crop": "potato", "stage": "emergence"},
+        token=None), None)
+    item = aws["fields"].get_item(Key={"field_id": body_of(resp)["field_id"]})["Item"]
+    assert "phone" not in item and "1234567890" not in json.dumps(item, default=str)
+
+
+def test_each_registration_gets_a_different_token(aws):
+    body = {"lat": 31.33, "lon": 75.58, "crop": "potato", "stage": "emergence"}
+    t1 = body_of(register_field.handler(api_event(body, token=None), None))["token"]
+    t2 = body_of(register_field.handler(api_event(body, token=None), None))["token"]
+    assert t1 != t2
 
 
 @pytest.mark.parametrize("body,needle", [
-    ({"lat": 31, "lon": 75, "crop": "potato", "stage": "emergence"}, "phone"),
-    ({"phone": "1", "lat": "x", "lon": 75, "crop": "potato", "stage": "emergence"}, "numbers"),
-    ({"phone": "1", "lat": 51.5, "lon": -0.1, "crop": "potato", "stage": "emergence"}, "outside India"),
-    ({"phone": "1", "lat": 31, "lon": 75, "crop": "wheat", "stage": "emergence"}, "no advice"),
+    ({"lon": 75, "crop": "potato", "stage": "emergence"}, "lat"),
+    ({"lat": "x", "lon": 75, "crop": "potato", "stage": "emergence"}, "numbers"),
+    ({"lat": 51.5, "lon": -0.1, "crop": "potato", "stage": "emergence"}, "outside India"),
+    ({"lat": 31, "lon": 75, "crop": "wheat", "stage": "emergence"}, "no advice"),
 ])
 def test_register_field_rejects_bad_input(aws, body, needle):
     resp = register_field.handler(api_event(body), None)
@@ -77,7 +101,14 @@ def test_schedule_after_2100_still_gives_positive_waits():
 
 def put_fields(aws, *fields):
     for f in fields:
-        aws["fields"].put_item(Item={**f, "lat": Decimal(str(f["lat"])), "lon": Decimal(str(f["lon"]))})
+        aws["fields"].put_item(Item={**f, "lat": Decimal(str(f["lat"])), "lon": Decimal(str(f["lon"])),
+                                     "token_hash": hash_token(TOKEN)})
+
+
+def test_frost_check_never_passes_token_hash_on(aws):
+    put_fields(aws, FIELD)
+    fields = frost_check.all_fields()
+    assert fields and all("token_hash" not in f for f in fields)
 
 
 def test_frost_check_starts_workflow_only_for_cold_fields(aws):
@@ -145,6 +176,7 @@ def test_send_alert_makes_voice_note_and_stores_token(aws):
     # flowering mustard advice from rules/advice.csv: no irrigation
     assert "सिंचाई न करें" in item["advice_hi"]
     assert item["advice_verified"] is False
+    assert "phone" not in item
     assert out["audio_url"].startswith("https://")
 
 
@@ -161,6 +193,7 @@ def test_send_alert_reminder_replaces_token_without_new_voice_note(aws):
 # ---------- reply ----------
 
 def put_alert(aws, alert_date="2023-01-16", token="tok-1"):
+    put_fields(aws, FIELD)
     aws["alerts"].put_item(Item={"field_id": "f1", "alert_date": alert_date,
                                  "task_token": token, "status": "sent"})
 
@@ -191,8 +224,23 @@ def test_reply_rejects_bad_choice(aws):
     assert reply.handler(api_event({"choice": "maybe"}, "f1"), None)["statusCode"] == 400
 
 
-def test_reply_unknown_field(aws):
-    assert reply.handler(api_event({"choice": "skipped"}, "nope"), None)["statusCode"] == 404
+def test_reply_needs_token(aws):
+    put_alert(aws)
+    assert reply.handler(api_event({"choice": "skipped"}, "f1", token=None), None)["statusCode"] == 401
+
+
+def test_reply_rejects_wrong_token(aws):
+    put_alert(aws)
+    assert reply.handler(api_event({"choice": "skipped"}, "f1", token="guess"), None)["statusCode"] == 403
+
+
+def test_reply_unknown_field_looks_like_wrong_token(aws):
+    assert reply.handler(api_event({"choice": "skipped"}, "nope"), None)["statusCode"] == 403
+
+
+def test_reply_field_without_alert(aws):
+    put_fields(aws, FIELD)
+    assert reply.handler(api_event({"choice": "skipped"}, "f1"), None)["statusCode"] == 404
 
 
 def test_reply_after_window_closed(aws):

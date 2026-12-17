@@ -66,9 +66,15 @@ Resources:
     Properties:
       StageName: prod
       Cors:
-        AllowMethods: "'POST,OPTIONS'"
-        AllowHeaders: "'Content-Type'"
+        AllowMethods: "'GET,POST,OPTIONS'"
+        AllowHeaders: "'Content-Type,X-Field-Token'"
         AllowOrigin: "'*'"
+      # Stage-wide limits for all clients together (not per farmer).
+      MethodSettings:
+        - ResourcePath: "/*"
+          HttpMethod: "*"
+          ThrottlingRateLimit: 10
+          ThrottlingBurstLimit: 20
 
   RegisterFieldFunction:
     Type: AWS::Serverless::Function
@@ -121,6 +127,7 @@ Resources:
     Properties:
       Handler: handlers.reply.handler
       Policies:
+        - DynamoDBReadPolicy: {TableName: !Ref FieldsTable}
         - DynamoDBCrudPolicy: {TableName: !Ref AlertsTable}
         - Statement:
             - Effect: Allow

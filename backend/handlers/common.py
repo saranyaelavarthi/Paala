@@ -1,12 +1,16 @@
 """Shared helpers for the Lambda handlers: AWS clients, settings and API responses."""
+import hashlib
+import hmac
 import json
 import os
+import secrets
 from decimal import Decimal
 from functools import lru_cache
 
 import boto3
 
 REPLY_CHOICES = ("irrigated", "covered", "skipped")
+TOKEN_HEADER = "x-field-token"
 
 
 @lru_cache(maxsize=None)
@@ -48,6 +52,41 @@ def response(status, body):
         "headers": {"Content-Type": "application/json", "Access-Control-Allow-Origin": "*"},
         "body": json.dumps(body, ensure_ascii=False, default=_json_default),
     }
+
+
+def new_token():
+    """A random secret for one field. Only the farmer's device keeps it."""
+    return secrets.token_urlsafe(32)
+
+
+def hash_token(token):
+    # The token is 32 random bytes, so a plain SHA-256 is enough; we never store the token itself.
+    return hashlib.sha256(token.encode("utf-8")).hexdigest()
+
+
+def public_field(field):
+    """The field without its token hash, safe to pass to the workflow or return to a client."""
+    return {k: v for k, v in field.items() if k != "token_hash"}
+
+
+def request_token(event):
+    headers = {k.lower(): v for k, v in (event.get("headers") or {}).items()}
+    return headers.get(TOKEN_HEADER)
+
+
+def authorize(event, field_id):
+    """Return (field, None) if the request carries this field's token, else (None, error response).
+
+    An unknown field and a wrong token both give 403, so the answer does not reveal
+    which field ids exist.
+    """
+    token = request_token(event)
+    if not token:
+        return None, response(401, {"error": f"missing {TOKEN_HEADER} header"})
+    field = fields_table().get_item(Key={"field_id": field_id}).get("Item") if field_id else None
+    if not field or not hmac.compare_digest(field.get("token_hash", ""), hash_token(token)):
+        return None, response(403, {"error": "forbidden"})
+    return from_dynamo(field), None
 
 
 def parse_body(event):
