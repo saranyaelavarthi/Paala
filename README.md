@@ -5,8 +5,23 @@ Every evening Paala checks the forecast for that field and, if frost is likely, 
 as a Hindi voice note. The farmer taps what they did, and the next morning Paala asks if the
 crop was damaged.
 
-Built for Winter Hacks (Dec 17-20, 2026). **Nothing is deployed yet.** The AWS stack passes
-`sam validate --lint` and `sam build`, and the tests fake every AWS call.
+Built for Winter Hacks (Dec 17-20, 2026). The backend is **deployed on AWS in ap-south-1 (Mumbai)**
+as the stack `paala`. The full loop (score, alert, Polly voice note, reply, reminder, morning check)
+was run live on AWS using a replay of 16 Jan 2023. **The nightly 17:00 run has not yet fired on a
+real frost night.** The unit tests fake every AWS call. The Amplify hosting scripts are written
+but have not been run, so the web app is not hosted yet.
+
+## How to try it
+
+1. **Without AWS:** follow "Run locally" below, then open `http://localhost:5173/#/demo`. It steps
+   through one frost night with sample data.
+2. **Against the deployed API:** set `VITE_API_URL` to the stack's `ApiUrl` output (see `DEPLOY.md`),
+   run the app, register a field (crop and stage, optional district) and keep the token it shows once.
+3. **See a frost night:** on the field screen tap "Replay a real frost night". The alert appears in a
+   few seconds with a REPLAY label. Play the Hindi voice note, then tap Irrigated, Covered or Skipped.
+   Each field gets 3 replays a day, and a replay never overwrites a real alert.
+4. **Reminder and morning check:** a replay uses short waits (reminder after 15 min, morning step at
+   35 min) so you can see them. Real nights use 21:00 and 06:30.
 
 ## How it works
 
@@ -42,9 +57,24 @@ was run and were not changed afterwards. Details are in `NOTES.md`.
 | Polly (hi-IN, neural) | Turns the advice into a Hindi voice note |
 | S3 | Voice notes, private, deleted after 7 days |
 | API Gateway | The app talks to the backend through it |
-| Amplify Hosting | Hosts the React app |
+| Amplify Hosting | Hosts the React app (script written, not run yet) |
 
 Region: `ap-south-1`. Weather: Open-Meteo forecast and historical APIs.
+Stack name `paala`, defined in `template.yaml`; the workflow is `statemachine/frost_alert.asl.json`.
+Replays use `POST /fields/{field_id}/replay`.
+
+## How the live replay works
+
+The replay button starts the same Step Functions workflow as a real night, but with the stored
+weather of 16 Jan 2023 (Open-Meteo reanalysis; Jalandhar scores 76 high, Hanumangarh 68 medium)
+instead of tonight's forecast. It is labelled so nobody mistakes it for a real warning:
+
+- The alert, the app screen, the share text and the voice note all say "Replay: real weather from
+  16 Jan 2023. Not tonight's forecast", and the advice is in past tense ("On that night...").
+- The advice text is still word for word from `rules/advice.csv`.
+- Waits are shortened (15 min reply, 15 min reminder, morning step at 35 min) so a demo fits in minutes.
+- The morning check of a replay is labelled and stores no weather.
+- At most 3 replays per field per day, and none if a real alert already exists tonight.
 
 ## Replay: January 2023
 
@@ -89,7 +119,10 @@ The Hindi text is a first draft and needs a native speaker.
 
 ## Limits
 
-- Not deployed and not tested on real AWS. Polly voice and one IAM permission need checking on first deploy.
+- The full loop was run live on AWS only through the labelled replay. The nightly 17:00 schedule has
+  not yet fired on a real frost night, so it is untested in real conditions.
+- The web app is not hosted yet (Amplify script written, not run). The app also shows sample data
+  unless `VITE_API_URL` is set.
 - The frost score has been checked only against one month of news reports, with no station data.
 - Only mustard and potato, and only the stages in `rules/advice.csv`.
 - Forecasts are for a grid cell, not the exact field.
