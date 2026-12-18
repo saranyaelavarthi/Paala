@@ -3,14 +3,13 @@
 ## Problem
 
 A frost night can destroy a mustard or potato crop. Farmers often get a general weather warning
-late, or in a form they cannot act on for their own crop and growth stage. Acting well depends on
-the stage. For example, light irrigation on a frost night helps mustard in most stages, but
-flowering mustard should not be irrigated.
+late, or in a form they cannot act on for their own crop and growth stage. The right action depends on
+the stage: mustard can get light irrigation on a frost night, but not while flowering.
 
 ## Who it is for
 
-Small farmers growing mustard or potato in north India, who prefer Hindi and a voice message to
-reading a forecast. The first version covers only those two crops and the stages in the advice table.
+Farmers growing mustard or potato in north India who prefer Hindi and a voice message to reading
+a forecast. Only those two crops are covered.
 
 ## What it does
 
@@ -27,13 +26,12 @@ write advice of its own. Potato advice has a source still marked TO VERIFY.
 ## How it uses AWS (ap-south-1, Mumbai)
 
 - EventBridge Scheduler starts the 17:00 check.
-- Lambda runs the frost check, registration, replies and the morning check.
+- Lambda runs the frost check, registration, replies and morning check.
 - Step Functions runs one workflow per field per night. It waits for the reply, sends the 21:00
   reminder, then waits until 06:30. A Lambda cannot wait that long.
 - Polly (hi-IN) makes the voice note, stored in S3 and shared by an expiring link.
-- DynamoDB holds fields and alerts. Only a hash of the field's secret token is stored.
-- API Gateway fronts the backend. Amplify is planned for hosting the app; the deploy script is
-  written but has not been run.
+- DynamoDB holds fields and alerts. Only a hash of the secret token is stored.
+- API Gateway fronts the backend. Amplify hosting is planned; its script has not been run.
 
 ## Replay results and limits
 
@@ -48,20 +46,19 @@ To test the score, we ran it on real January 2023 weather (Open-Meteo reanalysis
   alarms, because news covers only reported damage.
 - Bharatpur's evidence is weak (a photo caption only).
 - Thresholds were fixed before the replay and not changed after.
-- Reanalysis is smooth, so it probably reads warmer than a field and undercounts frost.
+- Reanalysis is smooth, so it probably undercounts frost.
 
 The full loop (score, alert, voice note, reply, reminder, morning check) was run live on AWS using
-the replay of 16 Jan 2023. Replays are labelled in the app and the voice note and use shortened
-waits. The nightly 17:00 run has not yet fired on a real frost night. Hindi text is a first draft
-that needs a native speaker. The app has not been checked with a screen reader.
+the replay of 16 Jan 2023. Replays are labelled and use shortened waits. The nightly 17:00 run has not yet fired on a real frost night. Hindi text is a first draft
+that needs a native speaker.
 
 ## What is next
 
 - Check the potato source and the mustard pod advice against full texts.
 - Have a native Hindi speaker review the text and voice notes.
-- Compare against station or KVK observations, and score with archived forecasts.
+- Compare against station observations and archived forecasts.
 - Host the app and let the 17:00 schedule run through a real frost night.
-- Push alerts to the farmer. Today the app fetches them when opened.
+- Push alerts. Today the app fetches them when opened.
 
 ## Tools
 
