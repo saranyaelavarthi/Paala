@@ -73,6 +73,7 @@ def compare(scored, window):
         "warned_outside_window": [r for r in scored if r["warn"] and not inside(r)],
         "window_without_warning": [r for r in scored if not r["warn"] and inside(r)],
         "window_nights": sum(1 for r in scored if inside(r)),
+        "nights": [{"date": r["date"], "tmin": r["tmin"], "warn": r["warn"]} for r in scored],
     }
 
 
@@ -127,6 +128,7 @@ def to_json(results, windows):
                 "warned_inside": days(c["warned_in_window"]),
                 "warned_outside": days(c["warned_outside_window"]),
                 "missed": days(c["window_without_warning"]),
+                "nights": [{"date": n["date"].isoformat(), "tmin": n["tmin"], "warned": n["warn"]} for n in c["nights"]],
                 "evidence": windows[name]["evidence"],
                 "evidence_strength": evidence_strength(windows[name]["evidence"]),
                 "source_url": windows[name]["source_url"],

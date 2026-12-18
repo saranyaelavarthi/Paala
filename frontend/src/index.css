@@ -20,3 +20,14 @@ body { @apply bg-slate-50 text-slate-900 antialiased; }
 @media (prefers-reduced-motion: reduce) {
   .hero-twinkle, .hero-wave { animation: none }
 }
+
+/* Devanagari-friendly stack: installed Hindi fonts first, then the system font. No font downloads. */
+html { font-family: 'Noto Sans Devanagari', 'Nirmala UI', 'Mukta', 'Kohinoor Devanagari', 'Mangal', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+body { line-height: 1.6; }
+
+/* fade-in on scroll (Reveal). Reduced motion: shown at once. */
+.reveal { opacity: 0; transform: translateY(14px); transition: opacity .7s ease, transform .7s ease; }
+.reveal-in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; transition: none; }
+}

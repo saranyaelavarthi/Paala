@@ -3,6 +3,10 @@ import { Link } from 'react-router-dom'
 import Hero from '../Hero'
 import { LangToggle } from '../components'
 import { CROPS, DISTRICTS, useLang } from '../lib/i18n'
+import Reveal from '../landing/Reveal'
+import ReplayChart, { ChartLegend, type Night } from '../landing/ReplayChart'
+import Timeline from '../landing/Timeline'
+import { IrrigateIcon, MustardPlant, NoIrrigateIcon, PotatoPlant } from '../landing/Plants'
 
 type District = {
   crop: string
@@ -11,11 +15,16 @@ type District = {
   warned_inside: string[]
   warned_outside: string[]
   missed: string[]
+  nights: Night[]
   evidence: string
   evidence_strength: string
   source_url: string
 }
 type Replay = { truth_label: string; districts: Record<string, District> }
+
+const Chip = ({ children, tone = 'plain' }: { children: React.ReactNode; tone?: 'plain' | 'bad' }) => (
+  <span className={`rounded-full px-3 py-1 text-sm font-semibold ${tone === 'bad' ? 'bg-red-100 text-red-800' : 'bg-slate-100 text-slate-800'}`}>{children}</span>
+)
 
 function Replay() {
   const { t, lang } = useLang()
@@ -27,39 +36,89 @@ function Replay() {
       .then(setData)
       .catch(() => setFailed(true))
   }, [])
-  if (failed) return <p role="alert">{t('rpFailed')}</p>
-  if (!data) return <p>{t('loading')}</p>
+  if (failed) return <p role="alert" className="rounded-xl bg-white/90 p-4 text-night">{t('rpFailed')}</p>
+  if (!data) return <p className="rounded-xl bg-white/90 p-4 text-night">{t('loading')}</p>
   return (
-    <div className="space-y-3">
-      <p className="text-sm text-slate-600">{lang === 'hi' ? t('rpTruth') : data.truth_label}</p>
-      <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={t('rpRegion')}>
-        <table className="w-full text-left text-sm"><caption className="sr-only">{t('rpCaption')}</caption>
-          <thead>
-            <tr className="border-b"><th scope="col" className="py-2 pr-2">{t('rpDistrict')}</th><th scope="col" className="pr-2">{t('rpInside')}</th><th scope="col" className="pr-2">{t('rpMissed')}</th><th scope="col">{t('rpOutside')}</th></tr>
-          </thead>
+    <div className="space-y-6">
+      <p className="text-base text-slate-100 sm:text-lg">{lang === 'hi' ? t('rpTruth') : data.truth_label}</p>
+      <div className="grid gap-5 xl:grid-cols-3">
+        {Object.entries(data.districts).map(([name, d]) => (
+          <article key={name} className="mx-auto w-full max-w-xl space-y-3 rounded-2xl xl:max-w-none bg-white/95 p-4 text-night shadow-lg">
+            <h3 className="text-xl font-bold">
+              {DISTRICTS.find((x) => x.value === name)?.[lang] ?? name}
+              <span className="block text-sm font-normal text-slate-700">{CROPS.find((x) => x.value === d.crop)?.[lang] ?? d.crop}, {d.evidence_strength === 'weak' ? t('rpWeak') : t('rpReported')}</span>
+            </h3>
+            <ReplayChart nights={d.nights} window={d.window} />
+            <div className="flex flex-wrap gap-2">
+              <Chip>{t('rpInside')}: {d.warned_inside.length} {t('rpOf')} {d.window_nights}</Chip>
+              <Chip tone="bad">{t('rpMissed')}: {d.missed.length}</Chip>
+              <Chip>{t('rpOutside')}: {d.warned_outside.length}</Chip>
+            </div>
+          </article>
+        ))}
+      </div>
+      <div className="space-y-3 rounded-2xl bg-white/95 p-4 text-night shadow-lg">
+        <ChartLegend />
+        <p className="text-sm text-slate-700">{t('rpRangeNote')}</p>
+        <p className="text-base text-slate-800">{t('rpNote')}</p>
+      </div>
+      {/* the same numbers as a plain table, for screen readers */}
+      <div className="sr-only">
+        <table>
+          <caption>{t('rpCaption')}</caption>
+          <thead><tr><th scope="col">{t('rpDistrict')}</th><th scope="col">{t('rpInside')}</th><th scope="col">{t('rpMissed')}</th><th scope="col">{t('rpOutside')}</th></tr></thead>
           <tbody>
             {Object.entries(data.districts).map(([name, d]) => (
-              <tr key={name} className="border-b align-top">
-                <td className="py-2 pr-2 capitalize">{DISTRICTS.find((x) => x.value === name)?.[lang] ?? name}<br /><span className="text-xs text-slate-700">{CROPS.find((x) => x.value === d.crop)?.[lang] ?? d.crop}, {d.evidence_strength === 'weak' ? t('rpWeak') : t('rpReported')}</span></td>
-                <td className="pr-2">{d.warned_inside.length} {t('rpOf')} {d.window_nights}</td>
-                <td className="pr-2 font-semibold text-red-700">{d.missed.length}</td>
+              <tr key={name}>
+                <td>{DISTRICTS.find((x) => x.value === name)?.[lang] ?? name}, {CROPS.find((x) => x.value === d.crop)?.[lang] ?? d.crop}, {d.evidence_strength === 'weak' ? t('rpWeak') : t('rpReported')}</td>
+                <td>{d.warned_inside.length} {t('rpOf')} {d.window_nights}</td>
+                <td>{d.missed.length}</td>
                 <td>{d.warned_outside.length}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      <p className="text-sm text-slate-700">{t('rpNote')}</p>
     </div>
   )
 }
 
-const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
-  <section className="mx-auto max-w-3xl space-y-3 px-4 py-8">
-    <h2 className="text-2xl font-bold text-night">{title}</h2>
-    {children}
-  </section>
-)
+// The page below the hero is one long sky: it starts at the hero's night colour and lightens
+// a little in every section, ending in dawn yellow. Each section fades from its own colour to
+// the next one, and its text colour is chosen for that colour.
+const SKY = ['#0b1530', '#14214a', '#23306a', '#3a3f7c', '#8a6a93', '#d98f78', '#fde7a6']
+
+function Section({ n, title, children, dark = false }: { n: number; title: string; children: React.ReactNode; dark?: boolean }) {
+  return (
+    <section style={{ background: `linear-gradient(to bottom, ${SKY[n]}, ${SKY[n + 1]})` }} className="relative overflow-hidden">
+      <div className={`mx-auto max-w-5xl space-y-8 px-4 py-16 sm:py-24 ${dark ? 'text-night' : 'text-white'}`}>
+        <Reveal><h2 className="text-4xl font-bold leading-tight sm:text-5xl">{title}</h2></Reveal>
+        <Reveal className="space-y-8">{children}</Reveal>
+      </div>
+    </section>
+  )
+}
+
+// A few fixed stars carried down from the hero, fading out. Decorative.
+const STAR_DOTS = [[8, 12], [21, 40], [34, 18], [47, 55], [58, 10], [69, 36], [82, 22], [91, 52], [15, 70], [40, 82], [63, 74], [88, 88]]
+function Stars() {
+  return (
+    <svg aria-hidden="true" focusable="false" className="pointer-events-none absolute inset-x-0 top-0 h-64 w-full opacity-70" viewBox="0 0 100 100" preserveAspectRatio="none" style={{ maskImage: 'linear-gradient(to bottom, #000, transparent)', WebkitMaskImage: 'linear-gradient(to bottom, #000, transparent)' }}>
+      {STAR_DOTS.map(([x, y]) => <circle key={`${x}-${y}`} cx={x} cy={y} r={0.35} fill="#fff" className="hero-twinkle" style={{ animationDelay: `${(x % 5) * 0.4}s` }} />)}
+    </svg>
+  )
+}
+
+function Verdict({ plant, verdict, icon, label, note, source, sourceTone }: { plant: React.ReactNode; verdict: string; icon: React.ReactNode; label: string; note?: string; source: string; sourceTone: 'ok' | 'warn' }) {
+  return (
+    <article className="flex flex-col gap-4 rounded-3xl bg-white p-6 text-night shadow-xl sm:p-8">
+      <div className="flex items-center gap-4">{plant}<h3 className="text-xl font-semibold leading-snug sm:text-2xl">{label}</h3></div>
+      <p className="flex items-center gap-3 text-3xl font-extrabold leading-tight sm:text-4xl">{icon}{verdict}</p>
+      {note && <p className="text-base text-slate-700">{note}</p>}
+      <p className="mt-auto"><span className={`inline-block rounded-full px-3 py-1 text-sm font-semibold ${sourceTone === 'ok' ? 'bg-emerald-100 text-emerald-900' : 'bg-amber-100 text-amber-900'}`}>{source}</span></p>
+    </article>
+  )
+}
 
 export default function Landing() {
   const { t } = useLang()
@@ -80,32 +139,36 @@ export default function Landing() {
         </div>
       </div>
 
-      <Section title={t('lpProblemTitle')}>
-        <p>{t('lpProblem')}</p>
-      </Section>
+      <div className="relative">
+        <Stars />
+        <Section n={0} title={t('lpProblemTitle')}>
+          <p className="max-w-3xl text-xl leading-relaxed sm:text-2xl">{t('lpProblem')}</p>
+        </Section>
+      </div>
 
-      <Section title={t('lpOppTitle')}>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <div className="rounded-xl bg-white p-4 shadow"><b>{t('lpOppMustard')}</b><p>{t('lpOppMustardAdvice')}</p></div>
-          <div className="rounded-xl bg-white p-4 shadow"><b>{t('lpOppPotato')}</b><p>{t('lpOppPotatoAdvice')}</p></div>
+      <Section n={1} title={t('lpOppTitle')}>
+        <div className="grid gap-6 md:grid-cols-2">
+          <Verdict plant={<MustardPlant />} label={t('lpOppMustard')} verdict={t('lpOppMustardVerdict')} icon={<NoIrrigateIcon />} source={t('lpSrcMustard')} sourceTone="ok" />
+          <Verdict plant={<PotatoPlant />} label={t('lpOppPotato')} verdict={t('lpOppPotatoVerdict')} icon={<IrrigateIcon />} note={t('lpOppPotatoAdvice')} source={t('lpSrcPotato')} sourceTone="warn" />
         </div>
-        <p className="text-sm text-slate-600">{t('lpOppNote')}</p>
+        <p className="max-w-3xl text-base text-slate-100 sm:text-lg">{t('lpOppNote')}</p>
       </Section>
 
-      <Section title={t('lpMegTitle')}>
-        <p>{t('lpMeg')}</p>
+      <Section n={2} title={t('lpMegTitle')}>
+        <p className="max-w-3xl text-xl leading-relaxed sm:text-2xl">{t('lpMeg')}</p>
       </Section>
 
-      <Section title={t('lpReplayTitle')}>
+      <Section n={3} title={t('lpReplayTitle')}>
         <Replay />
       </Section>
 
-      <Section title={t('awsTitle')}>
-        <p>{t('awsBody')}</p>
+      <Section n={4} title={t('awsTitle')}>
+        <Timeline />
+        <p className="max-w-3xl rounded-2xl bg-white/90 p-4 text-base text-night sm:text-lg">{t('awsBody')}</p>
       </Section>
 
-      <Section title={t('limitsTitle')}>
-        <ul className="list-disc space-y-1 pl-5">
+      <Section n={5} title={t('limitsTitle')} dark>
+        <ul className="list-disc space-y-2 rounded-2xl bg-white/80 p-6 pl-10 text-base sm:text-lg">
           <li>{t('lpLimitDrafts')}</li>
           <li>{t('lpLimitReplay')}</li>
           <li>{t('lpLimitScope')}</li>
