@@ -74,7 +74,9 @@ export default function Landing() {
           <span className="text-2xl font-bold"><span aria-hidden="true">❄ </span>{t('appName')}</span>
           <LangToggle />
         </div>
-        <div className="absolute inset-x-0 bottom-0 space-y-3 bg-gradient-to-t from-black/70 to-transparent p-6 pt-16 text-white">
+      </div>
+      <div className="bg-night px-4 py-6 text-white" data-testid="hero-text">
+        <div className="mx-auto max-w-3xl space-y-3">
           <h1 className="text-3xl font-bold">{t('heroHeadline')}</h1>
           <p className="text-lg">{t('heroSub')}</p>
           <Link to="/app" className="inline-block rounded-xl bg-dawn px-6 py-4 text-lg font-semibold text-night">{t('openApp')}</Link>

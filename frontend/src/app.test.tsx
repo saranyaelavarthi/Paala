@@ -176,3 +176,19 @@ describe('landing: deployment wording', () => {
     }
   })
 })
+
+describe('hero layout', () => {
+  it('keeps the caption inside the card and the open-app button outside the animated scene', async () => {
+    const Landing = (await import('./pages/Landing')).default
+    localStorage.setItem('paala.lang', 'en')
+    const { container } = render(<LangProvider><MemoryRouter><Landing /></MemoryRouter></LangProvider>)
+    const scene = container.querySelector('[role="img"]') as HTMLElement
+    const card = container.querySelector('[data-testid="hero-card"]') as HTMLElement
+    const link = container.querySelector('a[href="/app"]') as HTMLElement
+    expect(card.textContent?.length).toBeGreaterThan(15) // tag, time and the caption line
+    expect(scene.contains(card)).toBe(true)
+    expect(scene.contains(link)).toBe(false)
+    expect(scene.querySelectorAll('p').length).toBe(5) // clock, temperature, plus tag, time and caption inside the card: no stray line
+    expect(card.querySelectorAll('p').length).toBe(3)
+  })
+})
