@@ -33,11 +33,11 @@ export function Loading() {
 }
 
 export function ErrorBox({ message, onRetry }: { message?: string; onRetry?: () => void }) {
-  const { t } = useLang()
+  const { t, lang } = useLang()
   return (
     <div role="alert" className="space-y-3 rounded-xl border border-red-300 bg-red-50 p-4">
       <p className="text-lg text-red-900">{t('error')}</p>
-      {message && <p className="text-sm text-red-800">{message}</p>}
+      {message && (lang === 'en' || !/[A-Za-z]/.test(message)) && <p className="text-sm text-red-800">{message}</p>}
       {onRetry && <button className="btn-ghost" onClick={onRetry}>{t('retry')}</button>}
     </div>
   )

@@ -14,7 +14,7 @@ export default function MorningPage() {
   const [done, setDone] = useState<Morning | null>(() => (field ? loadMorning(field, today()) : null))
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
-  if (!field) return <ErrorBox message="field not found on this phone" />
+  if (!field) return <ErrorBox message={t('fieldMissing')} />
   const answer = async (a: Morning) => {
     setBusy(true)
     setErr('')

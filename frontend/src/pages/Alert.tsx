@@ -55,7 +55,7 @@ export default function AlertPage() {
     }
   }
 
-  if (!field) return <ErrorBox message="field not found on this phone" />
+  if (!field) return <ErrorBox message={t('fieldMissing')} />
   if (err) return <ErrorBox message={err} onRetry={load} />
   if (!data) return <Loading />
 
