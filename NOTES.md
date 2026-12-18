@@ -1,3 +1,16 @@
+# Summary (Dec 18 2026)
+
+1. Landing page says Paala is deployed in ap-south-1 and states what was run live (the replay loop only).
+2. Hero layout fixed at 1440 to 390 px, with a layout test. Language toggle covers every screen.
+3. Amplify build spec and two confirm-first scripts are written (`amplify-deploy.ps1`, `set-allowed-origin.ps1`). Not run.
+4. `HINDI_REVIEW.md`, `README.md`, `VIDEO.md` (2:50 script) and `WRITEUP.md` (under 600 words) are written.
+5. Clean clone test passed: 30 frontend tests, build, 132 backend tests, `sam validate --lint`, `sam build`.
+6. No aws, sam deploy or git push command was run today. Nothing is pushed.
+7. Not done: the 17:00 schedule has not fired on a real frost night. The web app is not hosted.
+8. Decision for you: the Tools line (marked awaiting approval). Potato source is still TO VERIFY.
+9. Hindi text, past-tense replay lines and the voice note need a native speaker and a real-browser check.
+10. Next: follow `EVENING.md`.
+
 # Summary (Dec 17 2026)
 
 1. Works: frost score, advice lookup, replay, 8 Lambdas and a Step Functions flow (tested with faked AWS). 114 backend tests pass.
