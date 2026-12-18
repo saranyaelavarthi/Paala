@@ -35,7 +35,7 @@ write advice of its own. Potato advice has a source still marked TO VERIFY.
 
 ## Replay results and limits
 
-To test the score, we ran it on real January 2023 weather (Open-Meteo reanalysis) for Jalandhar
+To test the score, I ran it on real January 2023 weather (Open-Meteo reanalysis) for Jalandhar
 (potato), Hanumangarh (mustard) and Bharatpur (mustard), and compared it with a frost window of
 16-21 Jan from news reports. There is no station data.
 
@@ -60,6 +60,3 @@ that needs a native speaker.
 - Host the app and let the 17:00 schedule run through a real frost night.
 - Push alerts. Today the app fetches them when opened.
 
-## Tools
-
-Claude Code was used as a coding assistant; design, data, rules and testing decisions are my own. (awaiting approval)
