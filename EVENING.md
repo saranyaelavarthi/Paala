@@ -64,3 +64,6 @@ What you need to do: no `sam deploy`. Only the website must be updated.
 Then open the site in a private window, turn off the browser's "Translate" bar, and register again. If it still
 fails, open DevTools (F12), Network tab, and tell me the status and any red text for the `fields` request.
 I did not run the frontend tests or vite build (blocked on this PC), only `tsc --noEmit` and the 132 backend tests.
+
+Update: replay chart text is now 14 drawing units on a 300 unit wide chart, about 12 px or more on phones from
+320 px wide. Check it on your phone. Still no `sam deploy` needed: no backend or template change.

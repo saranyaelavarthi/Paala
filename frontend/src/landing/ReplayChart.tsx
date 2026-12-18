@@ -7,8 +7,10 @@ export type Night = { date: string; tmin: number; warned: boolean }
 // outside it, cross = a window night with no warning.
 const FROM = '2023-01-10'
 const TO = '2023-01-24'
-const W = 330, H = 176
-const L = 26, R = 326, T = 10, B = 146
+// The drawing is 300 units wide, so on a phone (about 300 px of chart) 1 unit is about 1 px.
+// Text is 14 units, which keeps it at 12 px or more down to a 320 px wide screen.
+const W = 300, H = 184
+const L = 24, R = 294, T = 10, B = 146
 const LO = -1, HI = 14
 
 export default function ReplayChart({ nights, window: win }: { nights: Night[]; window: [string, string] }) {
@@ -27,7 +29,7 @@ export default function ReplayChart({ nights, window: win }: { nights: Night[]; 
       {rows.map((n, i) => i % 2 === 0 && <rect key={n.date} x={L + i * colW} y={T} width={colW} height={B - T} fill="#eef2f7" />)}
       {first >= 0 && <rect x={L + first * colW} y={T} width={(last - first + 1) * colW} height={B - T} fill="#f4a259" opacity={0.3} />}
       <line x1={L} x2={R} y1={y(0)} y2={y(0)} stroke="#64748b" strokeDasharray="3 3" strokeWidth={1} />
-      <text x={2} y={y(0) + 3} fontSize={9} fill="#475569">0°</text>
+      <text x={0} y={y(0) - 4} fontSize={14} fill="#475569">0°</text>
       <polyline points={line} fill="none" stroke="#2b4a9a" strokeWidth={2} strokeLinejoin="round" />
       {rows.map((n, i) => {
         const cx = x(i), cy = y(n.tmin)
@@ -36,8 +38,8 @@ export default function ReplayChart({ nights, window: win }: { nights: Night[]; 
         if (inWin(n.date)) return <path key={n.date} d={`M${cx - 4} ${cy - 4} L${cx + 4} ${cy + 4} M${cx + 4} ${cy - 4} L${cx - 4} ${cy + 4}`} stroke="#b91c1c" strokeWidth={2.5} strokeLinecap="round" />
         return <circle key={n.date} cx={cx} cy={cy} r={1.8} fill="#2b4a9a" />
       })}
-      {rows.map((n, i) => <text key={n.date} x={x(i)} y={B + 14} fontSize={11} textAnchor="middle" fill="#334155">{Number(n.date.slice(8, 10))}</text>)}
-      <text x={(L + R) / 2} y={H - 2} fontSize={11} textAnchor="middle" fill="#334155">{t('rpMonth')}</text>
+      {rows.map((n, i) => <text key={n.date} x={x(i)} y={B + 17} fontSize={14} textAnchor="middle" fill="#334155">{Number(n.date.slice(8, 10))}</text>)}
+      <text x={(L + R) / 2} y={H - 3} fontSize={14} textAnchor="middle" fill="#334155">{t('rpMonth')}</text>
     </svg>
   )
 }
