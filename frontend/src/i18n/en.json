@@ -142,5 +142,6 @@
  "tlReply": "Farmer taps a reply",
  "tlRemind": "Reminder if no reply",
  "tlMorning": "Morning damage check",
- "tlSite": "The app the farmer opens"
+ "tlSite": "The app the farmer opens",
+ "errNetwork": "Could not reach the server. Check the internet and try again."
 }

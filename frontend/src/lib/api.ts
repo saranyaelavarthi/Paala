@@ -94,7 +94,13 @@ async function call<T>(path: string, init: RequestInit & { token?: string } = {}
   const base = String(env.VITE_API_URL).replace(/\/$/, '')
   const headers: Record<string, string> = { 'Content-Type': 'application/json' }
   if (init.token) headers['X-Field-Token'] = init.token
-  const r = await fetch(base + path, { ...init, headers })
+  let r: Response
+  try {
+    r = await fetch(base + path, { ...init, headers })
+  } catch {
+    // no answer at all: offline, or the browser blocked the reply (for example CORS)
+    throw new ApiError(0, 'network')
+  }
   const data = await r.json().catch(() => ({}))
   if (!r.ok) throw new ApiError(r.status, data.error || r.statusText)
   return data as T

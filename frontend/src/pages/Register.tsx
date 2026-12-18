@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Card, ErrorBox } from '../components'
-import { registerField } from '../lib/api'
+import { ApiError, registerField } from '../lib/api'
 import { CROPS, DISTRICTS, STAGES, useLang } from '../lib/i18n'
 import { addField, privateLink, whatsappUrl, type SavedField } from '../lib/store'
 
@@ -39,7 +39,10 @@ export default function Register() {
       addField(f)
       setSaved(f)
     } catch (x) {
-      setErr(x instanceof Error ? x.message : String(x))
+      if (x instanceof ApiError && x.status === 0) setErr(t('errNetwork'))
+      // Hindi screens hide English server text, so show the status number to help whoever helps the farmer
+      else if (x instanceof ApiError) setErr(lang === 'en' ? x.message : `(${x.status})`)
+      else setErr(x instanceof Error ? x.message : String(x))
     } finally {
       setBusy(false)
     }

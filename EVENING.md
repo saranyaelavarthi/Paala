@@ -34,3 +34,33 @@ No aws, sam deploy or git push command was run today. Everything below needs you
 
 Frontend: `npm ci`, 30 tests, build passed. Backend: fresh venv, 132 tests passed.
 `sam validate --lint` and `sam build` passed. Nothing needed fixing.
+
+## Register error and English labels (Dec 18, evening)
+
+What I found, without any aws or sam command:
+- The API works from your site. A preflight from `https://master.db4ml7uvfcm9i.amplifyapp.com` returned 200 with
+  `Access-Control-Allow-Origin: *`, `Allow-Methods: GET,POST,OPTIONS`, `Allow-Headers: Content-Type,X-Field-Token`.
+  The same request body the app sends (`lat, lon, crop, stage, district` for Hanumangarh, mustard, seedling)
+  returned 201 with `Access-Control-Allow-Origin` set to your Amplify URL. One real test field was created
+  in DynamoDB by this check (I did not print its token).
+- The live bundle has the right API URL built in, and its "Crop" and "Stage" labels are capitalised.
+- So I could not reproduce the failure. My best explanations:
+  1. If you tried before `set-allowed-origin.ps1` finished, the server still allowed only localhost, and the
+     browser blocks the reply. The field was created but the app saw "failed". Try again now.
+  2. The lowercase "crop" and "stage" and the Hindi dropdown mean the browser (Chrome or Edge) was
+     auto-translating the Hindi page into English. That fits "English mode with Hindi in the dropdown". Browser
+     translation also rewrites the page and can confuse the app.
+- A side effect I noticed: the API's preflight still says `*`. SAM did not redeploy the API stage when only the
+  parameter changed. It works, but it does not restrict the origin. Real replies still use your Amplify URL.
+
+Fixed locally (frontend only, backend unchanged):
+- `index.html`: `translate="no"` and a `notranslate` meta, so the browser stops auto-translating.
+- A failed network call now shows "Could not reach the server" (Hindi and English) instead of the generic message.
+  Hindi screens now also show the status number, for example (400), so you can tell what happened.
+
+What you need to do: no `sam deploy`. Only the website must be updated.
+- If the Amplify app is connected to GitHub: `git push` rebuilds it (`amplify.yml` is at the repo root).
+- If you deployed by zip: rerun `.\scripts\amplify-deploy.ps1`.
+Then open the site in a private window, turn off the browser's "Translate" bar, and register again. If it still
+fails, open DevTools (F12), Network tab, and tell me the status and any red text for the `fields` request.
+I did not run the frontend tests or vite build (blocked on this PC), only `tsc --noEmit` and the 132 backend tests.
