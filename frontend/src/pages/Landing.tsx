@@ -101,16 +101,16 @@ export default function Landing() {
         <Replay />
       </Section>
 
-      <Section title="Built on AWS">
-        <p>EventBridge Scheduler (17:00 check), Lambda, Step Functions (waits for the 21:00 reminder and the 06:30 check), DynamoDB, Polly (hi-IN voice), S3, API Gateway, Amplify. Weather from Open-Meteo. Nothing is deployed yet.</p>
+      <Section title={t('awsTitle')}>
+        <p>{t('awsBody')}</p>
       </Section>
 
-      <Section title="Limits">
+      <Section title={t('limitsTitle')}>
         <ul className="list-disc space-y-1 pl-5">
           <li>Advice rows are drafts. Sources and Hindi wording still need checking.</li>
           <li>The replay uses a news-reported frost window, not station data, and a smoothed weather grid.</li>
           <li>Only mustard and potato. No push notification or SMS: the farmer opens the app.</li>
-          <li>Tested on fakes of AWS, not on real AWS.</li>
+          <li>{t('limitLive')}</li>
         </ul>
       </Section>
     </main>

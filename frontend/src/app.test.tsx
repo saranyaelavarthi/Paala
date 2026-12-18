@@ -158,3 +158,21 @@ describe('replay wording', () => {
     expect(screen.queryByText(/आज रात पाला/)).toBeNull()
   })
 })
+
+describe('landing: deployment wording', () => {
+  it('says Paala is deployed, in English and Hindi, and no longer says nothing is deployed', async () => {
+    const Landing = (await import('./pages/Landing')).default
+    for (const lang of ['en', 'hi']) {
+      localStorage.setItem('paala.lang', lang)
+      const { container, unmount } = render(
+        <LangProvider><MemoryRouter><Landing /></MemoryRouter></LangProvider>,
+      )
+      const text = container.textContent ?? ''
+      expect(text).toContain('ap-south-1')
+      expect(text).not.toContain('Nothing is deployed')
+      expect(text).not.toContain('fakes of AWS')
+      expect(text).toContain(lang === 'en' ? 'has not yet fired on a real frost night' : 'अभी किसी असली पाले की रात में नहीं चली')
+      unmount()
+    }
+  })
+})

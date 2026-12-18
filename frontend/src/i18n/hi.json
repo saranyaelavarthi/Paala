@@ -88,5 +88,9 @@
  "demoReplayRisk": "मध्यम (68/100)",
  "replayHeading": "16 जनवरी 2023 की रात",
  "demoReplayAdviceHi": "उस रात पाला पड़ने की संभावना थी। उस समय सलाह यह होती: फूल वाली सरसों में सिंचाई न करें।",
- "demoReplayAdviceEn": "On that night frost was likely. The advice then would have been: Do not irrigate the flowering crop."
+ "demoReplayAdviceEn": "On that night frost was likely. The advice then would have been: Do not irrigate the flowering crop.",
+ "awsTitle": "AWS पर बना",
+ "awsBody": "पाला AWS पर ap-south-1 (मुंबई) में चल रहा है: EventBridge Scheduler (शाम 5 बजे की जाँच), Lambda, Step Functions (रात 9 बजे की याद और सुबह 6:30 की जाँच का इंतज़ार), DynamoDB, Polly (हिंदी आवाज़), S3, API Gateway, Amplify। मौसम Open-Meteo से।",
+ "limitsTitle": "सीमाएँ",
+ "limitLive": "पूरा चक्र (स्कोर, चेतावनी, Polly की आवाज़, जवाब, याद दिलाना, सुबह की जाँच) 16 जनवरी 2023 के रीप्ले से AWS पर सच में चलाकर देखा गया। शाम 5 बजे की रोज़ की जाँच अभी किसी असली पाले की रात में नहीं चली है।"
 }
