@@ -39,15 +39,37 @@ if (-not $appId -or $appId -eq "None") {
   $appId = aws amplify create-app --name $AppName --region $Region --query "app.appId" --output text
   Write-Host "Created app $appId"
 }
-aws amplify get-branch --app-id $appId --branch-name $Branch --region $Region *> $null
-if ($LASTEXITCODE -ne 0) {
+# A missing branch makes aws print an error. On Windows PowerShell 5.1 that would stop the script,
+# so relax the error mode only around this one check.
+$ErrorActionPreference = "Continue"
+aws amplify get-branch --app-id $appId --branch-name $Branch --region $Region 2>$null | Out-Null
+$branchExit = $LASTEXITCODE
+$ErrorActionPreference = "Stop"
+if ($branchExit -ne 0) {
   aws amplify create-branch --app-id $appId --branch-name $Branch --region $Region | Out-Null
   Write-Host "Created branch $Branch"
 }
 
 $zip = Join-Path $env:TEMP "paala-dist.zip"
 if (Test-Path $zip) { Remove-Item $zip }
-Compress-Archive -Path (Join-Path $Root "frontend\dist\*") -DestinationPath $zip
+# Zip with Python so entry names use forward slashes and have no leading "./".
+$zipScript = Join-Path $env:TEMP "paala-zip.py"
+@'
+import os, sys, zipfile
+src, out = sys.argv[1], sys.argv[2]
+with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
+    for folder, _, files in os.walk(src):
+        for name in sorted(files):
+            full = os.path.join(folder, name)
+            z.write(full, os.path.relpath(full, src).replace(os.sep, "/"))
+with zipfile.ZipFile(out) as z:
+    for entry in z.namelist():
+        print(entry)
+'@ | Set-Content -Path $zipScript -Encoding ASCII
+Write-Host "Files in the zip (check that assets/ files are inside):"
+python $zipScript (Join-Path $Root "frontend\dist") $zip
+if ($LASTEXITCODE -ne 0) { throw "zip step failed" }
+Remove-Item $zipScript
 
 $dep = aws amplify create-deployment --app-id $appId --branch-name $Branch --region $Region | ConvertFrom-Json
 Invoke-RestMethod -Method Put -Uri $dep.zipUploadUrl -InFile $zip -ContentType "application/zip" | Out-Null
