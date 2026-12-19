@@ -42,11 +42,11 @@ has not yet fired on a real frost night.** The unit tests fake every AWS call.
 
 ![Replay alert on a phone with the Hindi voice note and the Share on WhatsApp button](docs/screenshots/alert-screen.jpg)
 
-*A labelled replay alert: risk, advice, the Hindi voice note and the Share on WhatsApp button.*
+*A labelled replay alert for a demo field of flowering mustard in Hanumangarh (score 68): risk, advice, the Hindi voice note and the Share on WhatsApp button.*
 
 ![The voice note and short text forwarded into WhatsApp](docs/screenshots/whatsapp-voice.png)
 
-*The voice note and the short text, forwarded into WhatsApp.*
+*The voice note and the short text, forwarded into WhatsApp. This is a different demo field from the alert above: vegetative mustard in Bharatpur (score 61).*
 
 ## How it works
 

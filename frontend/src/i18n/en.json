@@ -107,7 +107,7 @@
  "lpOppMustard": "Flowering mustard",
  "lpOppMustardAdvice": "Do not irrigate.",
  "lpOppPotato": "Potato",
- "lpOppPotatoAdvice": "Furrow irrigation has been reported to prevent frost damage.",
+ "lpOppPotatoAdvice": "Furrow irrigation has been reported to prevent frost damage in potato to a large extent.",
  "lpOppNote": "Advice comes only from our advice table. Each row cites its source.",
  "lpMegTitle": "Paala and Meghdoot",
  "lpMeg": "Meghdoot is the national agro-weather advisory app, with advice at district level. Paala does one narrow job: a frost score for one registered field, advice for its crop and stage, a Hindi voice note, a reply from the farmer, a reminder and a morning check. It does not replace Meghdoot. (We have not compared the two on real farms.)",
