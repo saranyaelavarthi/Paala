@@ -141,6 +141,18 @@ The Hindi text is a first draft and needs a native speaker.
 - No SMS or WhatsApp sending. The app has a WhatsApp share link and no phone number is used.
 - The UI was not checked in a real browser or with a screen reader.
 
+## FAQ
+
+**How does a farmer get it?** A village volunteer registers fields on one phone and forwards the Hindi
+voice note to the farmers' WhatsApp group. No phone numbers are collected.
+
+**How accurate is it?** On the January 2023 replay it warned at the start of the frost spell and
+missed the last nights of it. The thresholds were fixed before testing and were not changed after.
+See "Replay: January 2023" above for the numbers and what we could not check.
+
+**Why not Meghdoot?** Meghdoot gives district-level advisories. Paala is for one field and one crop
+stage, sent the evening before, and complements it. We have not compared the two on real farms.
+
 ## Run locally
 
 ```powershell
