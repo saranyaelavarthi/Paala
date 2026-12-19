@@ -25,7 +25,7 @@ function SkyStars() {
 export function AppShell() {
   const { t } = useLang()
   return (
-    <div className="mx-auto min-h-screen w-full max-w-md px-4 pb-10">
+    <div className="mx-auto min-h-screen w-full max-w-md px-4 pb-32">
       <a href="#main" className="skip-link" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus() }}>{t('skip')}</a>
       <header className="-mx-4 mb-4 bg-gradient-to-b from-[#0b1530] via-[#14214a] to-[#3a3f7c] px-4 py-3 text-white">
         <div className="relative flex items-center justify-between">

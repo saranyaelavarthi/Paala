@@ -18,7 +18,7 @@ export default function Demo() {
   const [replay, setReplay] = useState(false)
   const s = STEPS[step]
   return (
-    <div className="mx-auto min-h-screen w-full max-w-md space-y-4 px-4 pb-10">
+    <div className="mx-auto min-h-screen w-full max-w-md space-y-4 px-4 pb-32">
       <header className="flex items-center justify-between py-4">
         <Link to="/" className="text-2xl font-bold text-night"><span aria-hidden="true">❄ </span>{t('appName')}</Link>
         <LangToggle />

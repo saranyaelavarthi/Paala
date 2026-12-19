@@ -44,6 +44,17 @@ def share_text(alert):
     return "\n".join(lines)
 
 
+SIGNAL_KEYS = ("min_temp_c", "cloud_cover_pct", "wind_kmh", "dew_point_c")
+
+
+def signals(alert):
+    """The four weather numbers the score was built from, stored with the alert at creation."""
+    tonight = (alert.get("score") or {}).get("tonight") or {}
+    if not all(k in tonight for k in SIGNAL_KEYS):
+        return None
+    return {k: float(tonight[k]) for k in SIGNAL_KEYS}
+
+
 def whatsapp_link(text):
     return "https://wa.me/?text=" + urllib.parse.quote(text, safe="")
 
@@ -74,6 +85,7 @@ def handler(event, context, now=None):
         "alert_date": alert_date,
         "alert": {
             "risk": {"score": alert["score"]["score"], "level": alert["score"]["level"]},
+            "signals": signals(alert),
             "advice_hi": alert["advice_hi"],
             "advice_en": alert["advice_en"],
             "source_url": alert.get("source_url", ""),

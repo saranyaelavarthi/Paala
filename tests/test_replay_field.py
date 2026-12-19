@@ -73,6 +73,7 @@ def test_replay_input_has_notice_and_no_token_hash(aws, monkeypatch):
     assert inp["reply_timeout_seconds"] == 900
     for k in ("score", "reminder_timeout_seconds", "morning_check_at"):
         assert k in inp
+    assert set(inp["score"]["tonight"]) >= {"min_temp_c", "cloud_cover_pct", "wind_kmh", "dew_point_c"}
 
 
 def test_replay_needs_the_token(aws):

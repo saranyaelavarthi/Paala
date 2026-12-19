@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
+import AudioButton from '../AudioButton'
 import { Card, ErrorBox, Loading } from '../components'
 import { ApiError, isMock, getTonight, sendReply, startReplay, type Choice, type TonightResponse } from '../lib/api'
-import { useLang, type Key } from '../lib/i18n'
+import { DISTRICTS, useLang, type Key } from '../lib/i18n'
+import { signalsLine } from '../lib/signals'
 import { loadVoiceFile, shareText, shareVoice } from '../lib/share'
 import { sourceLabel } from '../lib/sources'
 import { addField, getField, whatsappUrl } from '../lib/store'
@@ -91,7 +93,7 @@ export default function AlertPage() {
           {a.replay && (
             <p role="note" className="rounded-xl border-2 border-amber-600 bg-amber-50 p-3 text-lg font-semibold text-amber-950">
               <span className="mr-2 rounded bg-amber-700 px-2 py-0.5 text-sm text-white">{t('replayBadge')}</span>
-              {lang === 'hi' ? a.replay.notice_hi : a.replay.notice_en}
+              {t('replayBanner').replace('{d}', DISTRICTS.find((d) => d.value === a.replay!.station)?.[lang] ?? a.replay.station)}
             </p>
           )}
           <Card>
@@ -99,15 +101,12 @@ export default function AlertPage() {
             <p className={`text-3xl font-bold ${a.risk.level === 'high' ? 'text-red-700' : 'text-amber-700'}`}>
               {t(a.risk.level)} ({a.risk.score}/100)
             </p>
+            {a.signals && <p className="text-base text-slate-700">{signalsLine(lang, a.signals)}</p>}
           </Card>
           <Card>
             <p className="text-slate-600">{t('advice')}</p>
             <p className="text-xl leading-relaxed">{lang === 'hi' ? a.advice_hi : a.advice_en}</p>
-            {a.audio_url && (
-              <audio controls className="w-full" src={a.audio_url} aria-label={t('listen')}>
-                {t('listen')}
-              </audio>
-            )}
+            {a.audio_url && <AudioButton src={a.audio_url} />}
             <p className="text-sm text-slate-600">
               {t('source')}:{' '}
               {a.source_url.startsWith('http') ? (

@@ -133,6 +133,7 @@ def test_frost_check_execution_input_matches_state_machine(aws):
                 "reminder_timeout_seconds", "morning_check_at"):
         assert key in inp
     assert inp["score"]["level"] == "high"
+    assert set(inp["score"]["tonight"]) >= {"min_temp_c", "cloud_cover_pct", "wind_kmh", "dew_point_c"}  # the signals go into the alert record
     json.dumps(inp)  # must be JSON-serialisable for start_execution
 
 
@@ -158,7 +159,7 @@ def test_frost_check_counts_weather_errors(aws):
 
 def alert_event(**extra):
     return {"field": FIELD, "alert_date": "2023-01-16", "task_token": "tok-1",
-            "score": {"score": 100, "level": "high"}, **extra}
+            "score": {"score": 100, "level": "high", "tonight": {"min_temp_c": -1.0, "cloud_cover_pct": 5.0, "wind_kmh": 3.0, "dew_point_c": -2.0}}, **extra}
 
 
 def test_send_alert_makes_voice_note_and_stores_token(aws):
@@ -173,6 +174,7 @@ def test_send_alert_makes_voice_note_and_stores_token(aws):
     assert obj["Body"].read() == audio
     item = aws["alerts"].get_item(Key={"field_id": "f1", "alert_date": "2023-01-16"})["Item"]
     assert item["task_token"] == "tok-1" and item["status"] == "sent"
+    assert item["score"]["tonight"]["min_temp_c"] == -1  # signals stored with the alert
     # flowering mustard advice from rules/advice.csv: no irrigation
     assert "सिंचाई न करें" in item["advice_hi"]
     assert item["advice_verified"] is True

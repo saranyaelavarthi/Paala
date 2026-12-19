@@ -27,7 +27,7 @@ def stored(aws):
         "field_id": "f1", "alert_date": "2023-01-16",
         "score": {"score": Decimal(75), "level": "high"},
         "advice_hi": "फूल वाली सरसों में सिंचाई न करें।",
-        "advice_en": "Do not irrigate the flowering crop.",
+        "advice_en": "Do not irrigate the flowering mustard.",
         "source_url": "source: TO VERIFY", "advice_verified": False,
         "audio_key": "audio/f1/2023-01-16.mp3", "status": "sent", "task_token": "tok-secret",
     })
@@ -62,7 +62,7 @@ def test_share_text_and_whatsapp_link(stored):
     body = json.loads(get_alert.handler(event(), None, now=EVENING)["body"])
     text = body["share"]["text"]
     assert "फूल वाली सरसों में सिंचाई न करें।" in text
-    assert "Do not irrigate the flowering crop." in text
+    assert "Do not irrigate the flowering mustard." in text
     assert "अधिक / high" in text and "source: TO VERIFY" in text
     assert "https://" not in text  # not a link, so no long URL in the text
 
@@ -95,3 +95,20 @@ def test_share_text_shows_label_and_link_on_own_line():
     lines = get_alert.share_text(alert).split("\n")
     assert "स्रोत / Source: ICAR Indian Farming, CPRI scientists (2014)" in lines
     assert lines[-1] == alert["source_url"]
+
+
+def test_signals_are_returned_when_the_alert_stored_them(stored):
+    stored["alerts"].update_item(
+        Key={"field_id": "f1", "alert_date": "2023-01-16"},
+        UpdateExpression="SET score = :s",
+        ExpressionAttributeValues={":s": {"score": Decimal(75), "level": "high", "tonight": {
+            "min_temp_c": Decimal("1.2"), "cloud_cover_pct": Decimal("0"),
+            "wind_kmh": Decimal("6.8"), "dew_point_c": Decimal("0.8")}}},
+    )
+    body = json.loads(get_alert.handler(event(), None, now=EVENING)["body"])
+    assert body["alert"]["signals"] == {"min_temp_c": 1.2, "cloud_cover_pct": 0.0, "wind_kmh": 6.8, "dew_point_c": 0.8}
+
+
+def test_signals_are_null_for_an_older_alert_without_them(stored):
+    body = json.loads(get_alert.handler(event(), None, now=EVENING)["body"])
+    assert body["alert"]["signals"] is None

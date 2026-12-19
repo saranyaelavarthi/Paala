@@ -1,8 +1,10 @@
 import type { SavedField } from './store'
 import { ICAR_URL, PAU_URL, sourceLabel } from './sources'
+import type { Signals } from './signals'
 
 export type Alert = {
   risk: { score: number; level: 'high' | 'medium' | 'low' }
+  signals?: Signals | null
   advice_hi: string
   advice_en: string
   source_url: string
@@ -34,7 +36,7 @@ export const isMock = (): boolean => env.VITE_MOCK === '1' || !env.VITE_API_URL
 const MOCK_ADVICE: Record<string, { hi: string; en: string; src: string }> = {
   'mustard/flowering': {
     hi: 'आज रात पाला पड़ने की संभावना है। फूल वाली सरसों में सिंचाई न करें।',
-    en: 'Frost is likely tonight. Do not irrigate the flowering crop.',
+    en: 'Frost is likely tonight. Do not irrigate the flowering mustard.',
     src: PAU_URL,
   },
   'potato/tuber_bulking': {
@@ -47,8 +49,8 @@ const MOCK_ADVICE: Record<string, { hi: string; en: string; src: string }> = {
 
 // Real 16 Jan 2023 values (see backend/rules/replay_2023_01_16.json): Jalandhar 76 high, Hanumangarh 68 medium.
 const MOCK_REPLAY = {
-  jalandhar: { score: 76, level: 'high' as const, en: 'Jalandhar', hi: 'जालंधर' },
-  hanumangarh: { score: 68, level: 'medium' as const, en: 'Hanumangarh', hi: 'हनुमानगढ़' },
+  jalandhar: { score: 76, level: 'high' as const, en: 'Jalandhar', hi: 'जालंधर', signals: { min_temp_c: 1.2, cloud_cover_pct: 0, wind_kmh: 6.8, dew_point_c: 0.8 } },
+  hanumangarh: { score: 68, level: 'medium' as const, en: 'Hanumangarh', hi: 'हनुमानगढ़', signals: { min_temp_c: 3.6, cloud_cover_pct: 0, wind_kmh: 6.8, dew_point_c: -1.2 } },
 }
 
 // Same re-wording the backend does for a replay night (backend/handlers/replay_field.py).
@@ -71,6 +73,7 @@ function mockTonight(f: SavedField): TonightResponse {
     alert_date: new Date().toISOString().slice(0, 10),
     alert: {
       risk: rp ? { score: rp.score, level: rp.level } : { score: 75, level: 'high' },
+      signals: rp ? rp.signals : { min_temp_c: 1.5, cloud_cover_pct: 10, wind_kmh: 4, dew_point_c: 5 },
       replay: rp && {
         station: rp.en.toLowerCase(),
         notice_en: `Replay: real weather from 16 Jan 2023, ${rp.en}. Not tonight's forecast.`,

@@ -11,7 +11,7 @@ Things to check in particular: farming words (कूँड़, सिंचा�
 | Crop / stage | Hindi | English meaning | Source | Check |
 |---|---|---|---|---|
 | mustard seedling, mustard vegetative, mustard pod | आज रात पाला पड़ने की संभावना है। शाम को हल्की सिंचाई करें, नम मिट्टी फसल को गर्म रखती है। | Frost is likely tonight. Give a light irrigation this evening; moist soil keeps the crop warmer. | https://www.krishijagran.com/agriculture-world/pau-issues-advisory-for-farmers-warns-against-upcoming-cold-wave-week/ | |
-| mustard flowering | आज रात पाला पड़ने की संभावना है। फूल वाली सरसों में सिंचाई न करें। | Frost is likely tonight. Do not irrigate the flowering crop. | https://www.krishijagran.com/agriculture-world/pau-issues-advisory-for-farmers-warns-against-upcoming-cold-wave-week/ | |
+| mustard flowering | आज रात पाला पड़ने की संभावना है। फूल वाली सरसों में सिंचाई न करें। | Frost is likely tonight. Do not irrigate the flowering mustard. | https://www.krishijagran.com/agriculture-world/pau-issues-advisory-for-farmers-warns-against-upcoming-cold-wave-week/ | |
 | potato emergence, potato vegetative, potato tuber_bulking, potato maturity | आज रात पाला पड़ने की संभावना है। आलू में कूँड़ (नाली) से सिंचाई करने पर पाले का नुकसान काफ़ी हद तक रुकता है, ऐसा बताया गया है। | Frost is likely tonight. Furrow irrigation has been reported to prevent frost damage in potato to a large extent. | https://epubs.icar.org.in/index.php/IndFarm/article/view/49947 | |
 
 ## 2. Voice-note and alert templates (backend)
@@ -90,6 +90,18 @@ Note: the share text is bilingual on purpose (Hindi / English). "खतरा" m
 | morningQ | क्या किसान को फ़सल में पाले का नुकसान दिखा? | Does the farmer see frost damage on the crop? |  |
 | whatDidYouDoReplay | किसान ने उस रात क्या किया? | What did the farmer do that night? | PAST |
 | morningAsk | किसान से ग्रुप में या फ़ोन पर पूछें, फिर जवाब दर्ज करें। | Ask the farmer in the group or by phone, then record the answer. |  |
+| playVoice | ▶ हिंदी आवाज़ सुनें ({n}s) | ▶ Play Hindi voice note ({n}s) |  |
+| pauseVoice | ⏸ आवाज़ रोकें ({n}s) | ⏸ Pause voice note ({n}s) |  |
+| replayBanner | 16 जनवरी 2023 का असली मौसम, {d}। आज रात का पूर्वानुमान नहीं है। | Real weather from 16 Jan 2023, {d}. Not tonight's forecast. | PAST |
+| sigMin | न्यूनतम | Min |  |
+| sigClear | साफ़ आसमान | clear sky |  |
+| sigPartly | कुछ बादल | partly cloudy |  |
+| sigCloudy | बादल छाए | cloudy |  |
+| sigLight | हल्की हवा | light wind |  |
+| sigModerate | मध्यम हवा | moderate wind |  |
+| sigStrong | तेज़ हवा | strong wind |  |
+| sigDew | ओस बिंदु | dew point |  |
+| demoReplayNotice | 16 जनवरी 2023 का असली मौसम, हनुमानगढ़। आज रात का पूर्वानुमान नहीं है। | Real weather from 16 Jan 2023, Hanumangarh. Not tonight's forecast. | PAST |
 | tlReply | स्वयंसेवक या किसान जवाब दर्ज करता है | Volunteer or farmer records the reply |  |
 | tlSite | वह ऐप जिसे स्वयंसेवक या किसान खोलता है | The app the volunteer or farmer opens |  |
 | lpRoles | गाँव का स्वयंसेवक खेत दर्ज करता है, हिंदी आवाज़ वाला संदेश गाँव के WhatsApp ग्रुप में भेजता है, और ग्रुप में या फ़ोन पर पूछकर दर्ज करता है कि हर किसान ने क्या किया (सिंचाई की, ढका या कुछ नहीं किया) और सुबह नुकसान का जवाब। स्मार्टफ़ोन वाला किसान अपने खेत का लिंक खोलकर सीधे जवाब दे सकता है। | A village volunteer registers the fields, forwards the Hindi voice note to the village WhatsApp group, and records what each farmer did (Irrigated, Covered or Skipped) and the morning damage answer, after asking in the group or by phone. A farmer with a smartphone can open their own field link and reply directly. |  |
@@ -127,7 +139,7 @@ Note: the share text is bilingual on purpose (Hindi / English). "खतरा" m
 | demoD2 | स्वयंसेवक दर्ज करता है कि किसान ने क्या किया, या किसान अपने फ़ोन से खुद जवाब देता है। जवाब न आए तो रात 9 बजे याद दिलाया जाता है। | The volunteer records what the farmer did, or the farmer replies from their own phone. A reminder is sent at 21:00 if there is no reply. |  |
 | demoD3 | अगली सुबह स्वयंसेवक दर्ज करता है कि किसान को फ़सल में पाले का नुकसान दिखा या नहीं। | Next morning the volunteer records whether the farmer sees frost damage. |  |
 | demoAdviceHi | आज रात पाला पड़ने की संभावना है। फूल वाली सरसों में सिंचाई न करें। | आज रात पाला पड़ने की संभावना है। फूल वाली सरसों में सिंचाई न करें। | |
-| demoAdviceEn | Frost is likely tonight. Do not irrigate the flowering crop. | Frost is likely tonight. Do not irrigate the flowering crop. | |
+| demoAdviceEn | Frost is likely tonight. Do not irrigate the flowering mustard. | Frost is likely tonight. Do not irrigate the flowering mustard. | |
 | demoField | सरसों, फूल आना, हनुमानगढ़ | Mustard, flowering, Hanumangarh | |
 | replayBtn | पाले की एक असली रात दोबारा देखें | Replay a real frost night | |
 | replayBusy | रीप्ले शुरू हो रहा है… | Starting the replay… | |
@@ -139,7 +151,7 @@ Note: the share text is bilingual on purpose (Hindi / English). "खतरा" m
 | demoReplayRisk | मध्यम (68/100) | Medium (68/100) | |
 | replayHeading **PAST** | 16 जनवरी 2023 की रात | Night of 16 Jan 2023 | |
 | demoReplayAdviceHi **PAST** | उस रात पाला पड़ने की संभावना थी। उस समय सलाह यह होती: फूल वाली सरसों में सिंचाई न करें। | उस रात पाला पड़ने की संभावना थी। उस समय सलाह यह होती: फूल वाली सरसों में सिंचाई न करें। | |
-| demoReplayAdviceEn | On that night frost was likely. The advice then would have been: Do not irrigate the flowering crop. | On that night frost was likely. The advice then would have been: Do not irrigate the flowering crop. | |
+| demoReplayAdviceEn | On that night frost was likely. The advice then would have been: Do not irrigate the flowering mustard. | On that night frost was likely. The advice then would have been: Do not irrigate the flowering mustard. | |
 | awsTitle | AWS पर बना | Built on AWS | |
 | awsBody | पाला AWS पर ap-south-1 (मुंबई) में चल रहा है: EventBridge Scheduler (शाम 5 बजे की जाँच), Lambda, Step Functions (रात 9 बजे की याद और सुबह 6:30 की जाँच का इंतज़ार), DynamoDB, Polly (हिंदी आवाज़), S3, API Gateway, Amplify। मौसम Open-Meteo से। | Paala is deployed on AWS in ap-south-1 (Mumbai): EventBridge Scheduler (17:00 check), Lambda, Step Functions (waits for the 21:00 reminder and the 06:30 check), DynamoDB, Polly (hi-IN voice), S3, API Gateway, Amplify. Weather from Open-Meteo. | |
 | limitsTitle | सीमाएँ | Limits | |
