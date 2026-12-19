@@ -158,6 +158,7 @@ The Hindi text is a first draft and needs a native speaker.
 - Anyone can register a field (no sign-up). API throttling reduces abuse but does not stop it.
 - No SMS or WhatsApp sending. The app has a WhatsApp share link and no phone number is used.
 - Tested end to end on iPhone Safari and desktop Chrome on the live site.
+- Screen reader support has not been checked.
 
 ## FAQ
 
