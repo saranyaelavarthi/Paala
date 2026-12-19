@@ -3,6 +3,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { Card, ErrorBox, Loading } from '../components'
 import { ApiError, isMock, getTonight, sendReply, startReplay, type Choice, type TonightResponse } from '../lib/api'
 import { useLang, type Key } from '../lib/i18n'
+import { loadVoiceFile, shareText, shareVoice } from '../lib/share'
 import { sourceLabel } from '../lib/sources'
 import { addField, getField, whatsappUrl } from '../lib/store'
 
@@ -28,6 +29,13 @@ export default function AlertPage() {
   const [err, setErr] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [note, setNote] = useState<string | null>(null)
+  const [voice, setVoice] = useState<File | null>(null)
+  const audioUrl = data?.alert?.audio_url
+  // Fetch the mp3 ahead of time so the share tap can use it at once. Fails silently.
+  useEffect(() => {
+    setVoice(null)
+    if (audioUrl) loadVoiceFile(audioUrl).then(setVoice)
+  }, [audioUrl])
 
   const load = useCallback(() => {
     if (!field) return
@@ -107,12 +115,18 @@ export default function AlertPage() {
               ) : a.source_url}
             </p>
             {!a.advice_verified && <p className="text-sm text-amber-900">{t('unverified')}</p>}
-            {data.share && (
-              <div className="space-y-1">
-                <a className="btn block bg-green-700 text-center text-white" href={data.share.whatsapp_url || whatsappUrl(data.share.text)} target="_blank" rel="noreferrer">{t('whatsapp')}</a>
-                <p className="text-center text-base text-slate-700">{t('whatsappHint')}</p>
-              </div>
-            )}
+            {(() => {
+              const text = shareText(lang, a, data.alert_date, field.district)
+              const sendText = () => { if (!window.open(whatsappUrl(text), '_blank', 'noopener')) window.location.href = whatsappUrl(text) }
+              const sendVoice = async () => { if (!(await shareVoice(voice, text))) sendText() }
+              return (
+                <div className="space-y-2">
+                  <a className="btn block bg-green-700 text-center text-white" href={whatsappUrl(text)} target="_blank" rel="noreferrer">{t('whatsapp')}</a>
+                  <p className="text-center text-base text-slate-700">{t('whatsappHint')}</p>
+                  {a.audio_url && <button type="button" className="btn-ghost" onClick={sendVoice}>{t('shareVoice')}</button>}
+                </div>
+              )
+            })()}
           </Card>
           <Card>
             {a.reply ? (

@@ -57,6 +57,9 @@ Note: the share text is bilingual on purpose (Hindi / English). "खतरा" m
 | copied | कॉपी हो गया | Copied | |
 | whatsapp | WhatsApp पर भेजें | Share on WhatsApp | |
 | whatsappHint | इसे अपने गाँव के ग्रुप में भेजें | Forward this to your village group | |
+| shareVoice | आवाज़ वाला संदेश भेजें | Share voice note | |
+| shWarning | पाला चेतावनी | Frost warning (share text, line 1) | |
+| shReplay | रीप्ले: 16 जनवरी 2023 की रात, {d} (असली मौसम, आज का पूर्वानुमान नहीं) | Replay: night of 16 Jan 2023, {d} (real weather, not today's forecast) | PAST |
 | source label: PAU | PAU सलाह (कृषि जागरण के ज़रिए) | PAU advisory (via Krishi Jagran) | |
 | source label: ICAR | ICAR इंडियन फ़ार्मिंग, CPRI वैज्ञानिक (2014) | ICAR Indian Farming, CPRI scientists (2014) | |
 | openField | आज रात देखें | See tonight | |

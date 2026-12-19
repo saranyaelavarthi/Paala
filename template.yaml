@@ -72,6 +72,12 @@ Resources:
       LifecycleConfiguration:
         Rules:
           - {Id: expire-audio, Status: Enabled, ExpirationInDays: 7}
+      # The app fetches the voice note to share it as a file. GET only, from the app's own origin.
+      CorsConfiguration:
+        CorsRules:
+          - AllowedMethods: [GET]
+            AllowedOrigins: [!Ref AllowedOrigin]
+            MaxAge: 3600
 
   Api:
     Type: AWS::Serverless::Api
