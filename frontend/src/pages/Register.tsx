@@ -11,6 +11,8 @@ export default function Register() {
   const [coords, setCoords] = useState<{ lat: number; lon: number } | null>(null)
   const [crop, setCrop] = useState('')
   const [stage, setStage] = useState('')
+  const [cropErr, setCropErr] = useState(false)
+  const [stageErr, setStageErr] = useState(false)
   const [label, setLabel] = useState('')
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState<string | null>(null)
@@ -31,7 +33,10 @@ export default function Register() {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!coords || !crop || !stage) { setErr(t('needAll')); return }
+    // Crop and stage show their own message under the field. District keeps its browser check.
+    setCropErr(!crop); setStageErr(!stage)
+    if (!crop || !stage) return
+    if (!coords) { setErr(t('needAll')); return }
     setBusy(true); setErr(null)
     try {
       const r = await registerField({ ...coords, crop, stage, district })
@@ -76,16 +81,20 @@ export default function Register() {
       <button type="button" className="btn-ghost" onClick={useLocation}><span aria-hidden="true">📍 </span>{t('useLocation')}</button>
       {msg && <p role="status" className="text-slate-700">{msg}</p>}
       <label className="block space-y-1"><span className="text-lg">{t('crop')}</span>
-        <select className="field" required value={crop} onChange={(e) => { setCrop(e.target.value); setStage('') }}>
-          <option value="">–</option>
+        <select className={`field ${crop ? '' : 'text-slate-500'}`} value={crop} aria-invalid={cropErr} aria-describedby={cropErr ? 'crop-err' : undefined}
+          onChange={(e) => { setCrop(e.target.value); setStage(''); setCropErr(false); setStageErr(false) }}>
+          <option value="" disabled>{t('chooseCrop')}</option>
           {CROPS.map((c) => <option key={c.value} value={c.value}>{c[lang]}</option>)}
         </select>
+        {cropErr && <p id="crop-err" role="alert" className="text-base font-medium text-red-800">{t('errCrop')}</p>}
       </label>
       <label className="block space-y-1"><span className="text-lg">{t('stage')}</span>
-        <select className="field" required value={stage} disabled={!crop} onChange={(e) => setStage(e.target.value)}>
-          <option value="">–</option>
+        <select className={`field ${stage ? '' : 'text-slate-500'}`} value={stage} disabled={!crop} aria-invalid={stageErr} aria-describedby={stageErr ? 'stage-err' : undefined}
+          onChange={(e) => { setStage(e.target.value); setStageErr(false) }}>
+          <option value="" disabled>{t('chooseStage')}</option>
           {(STAGES[crop] ?? []).map((s) => <option key={s.value} value={s.value}>{s[lang]}</option>)}
         </select>
+        {stageErr && <p id="stage-err" role="alert" className="text-base font-medium text-red-800">{t('errStage')}</p>}
       </label>
       <label className="block space-y-1"><span className="text-lg">{t('label')}</span>
         <input className="field" autoComplete="off" value={label} onChange={(e) => setLabel(e.target.value)} />

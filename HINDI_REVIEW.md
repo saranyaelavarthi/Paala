@@ -51,6 +51,10 @@ Note: the share text is bilingual on purpose (Hindi / English). "खतरा" m
 | stage | अवस्था | Stage | |
 | save | दर्ज करें | Register | |
 | needAll | ज़िला/लोकेशन, फ़सल और अवस्था चुनें। | Pick a location, crop and stage. | |
+| chooseCrop | फ़सल चुनें | Choose crop | |
+| chooseStage | अवस्था चुनें | Choose stage | |
+| errCrop | कृपया फ़सल चुनें | Please choose the crop | |
+| errStage | कृपया फ़सल की अवस्था चुनें | Please choose the crop stage | |
 | privateLink | आपका निजी लिंक | Your private link | |
 | privateLinkNote | यह लिंक सिर्फ़ अभी दिख रहा है। इसे सहेज लें। खो गया तो खेत दोबारा दर्ज करना होगा। | This link is shown only now. Save it. If it is lost, register the field again. | |
 | copy | लिंक कॉपी करें | Copy link | |
