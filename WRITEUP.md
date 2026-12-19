@@ -28,7 +28,7 @@ All advice text comes from one table (`rules/advice.csv`), with a source for eac
 - Step Functions runs one workflow per field per night. It waits for the reply, sends the 21:00
   reminder, then waits until 06:30.
 - Polly (hi-IN) makes the voice note, stored in S3.
-- DynamoDB holds fields and alerts.
+- DynamoDB holds fields and alerts. No phone numbers are stored, only a hash of each field's secret token.
 - API Gateway fronts the backend. Amplify hosts the web app at https://master.db4ml7uvfcm9i.amplifyapp.com.
 
 ## Replay results and limits
@@ -53,7 +53,6 @@ needs a native speaker.
 ## What is next
 
 - Read the full potato article; check the mustard pod advice.
-- Have a native Hindi speaker review the text and voice notes.
 - Compare against station data and archived forecasts.
 - Let the 17:00 schedule run through a real frost night.
 - Push alerts. Today the app fetches them when opened.

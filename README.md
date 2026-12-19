@@ -34,6 +34,20 @@ has not yet fired on a real frost night.** The unit tests fake every AWS call.
 4. **Reminder and morning check:** a replay uses short waits (reminder after 15 min, morning step at
    35 min) so you can see them. Real nights use 21:00 and 06:30.
 
+## Screenshots
+
+![Advice cards for flowering mustard and potato, each with its source](docs/screenshots/landing-cards.jpg)
+
+*The same frost night, opposite advice: do not irrigate flowering mustard, furrow irrigation for potato, each with its source.*
+
+![Replay alert on a phone with the Hindi voice note and the Share on WhatsApp button](docs/screenshots/alert-screen.jpg)
+
+*A labelled replay alert: risk, advice, the Hindi voice note and the Share on WhatsApp button.*
+
+![The voice note and short text forwarded into WhatsApp](docs/screenshots/whatsapp-voice.png)
+
+*The voice note and the short text, forwarded into WhatsApp.*
+
 ## How it works
 
 ```mermaid
