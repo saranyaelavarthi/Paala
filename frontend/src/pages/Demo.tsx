@@ -2,13 +2,14 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Card, LangToggle } from '../components'
 import { useLang, type Key } from '../lib/i18n'
+import { PAU_URL, sourceLabel } from '../lib/sources'
 
 const STEPS: { title: Key; text: Key }[] = [
   { title: 'demoT1', text: 'demoD1' },
   { title: 'demoT2', text: 'demoD2' },
   { title: 'demoT3', text: 'demoD3' },
 ]
-const SOURCE = 'https://www.krishijagran.com/agriculture-world/pau-issues-advisory-for-farmers-warns-against-upcoming-cold-wave-week/'
+const SOURCE = PAU_URL
 
 // One frost night with sample data only. Nothing is stored or sent.
 export default function Demo() {
@@ -46,7 +47,7 @@ export default function Demo() {
             <Card>
               <p className="text-slate-600">{t('advice')}</p>
               <p className="text-xl leading-relaxed">{replay ? (lang === 'hi' ? t('demoReplayAdviceHi') : t('demoReplayAdviceEn')) : (lang === 'hi' ? t('demoAdviceHi') : t('demoAdviceEn'))}</p>
-              <p className="text-sm text-slate-600">{t('source')}: <a className="break-all underline" href={SOURCE} target="_blank" rel="noreferrer">{SOURCE}</a></p>
+              <p className="text-sm text-slate-600">{t('source')}: <a className="underline" href={SOURCE} target="_blank" rel="noreferrer">{sourceLabel(SOURCE, lang)}</a></p>
             </Card>
           </>
         )}

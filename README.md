@@ -1,25 +1,36 @@
 # Paala
 
-Frost warnings for farmers growing mustard and potato. Each farmer registers a field once.
-Every evening Paala checks the forecast for that field and, if frost is likely, sends advice
-as a Hindi voice note. The farmer taps what they did, and the next morning Paala asks if the
-crop was damaged.
+**Live: https://master.db4ml7uvfcm9i.amplifyapp.com**
 
-Built for Winter Hacks (Dec 17-20, 2026). The backend is **deployed on AWS in ap-south-1 (Mumbai)**
-as the stack `paala`. The full loop (score, alert, Polly voice note, reply, reminder, morning check)
-was run live on AWS using a replay of 16 Jan 2023. **The nightly 17:00 run has not yet fired on a
-real frost night.** The unit tests fake every AWS call. The Amplify hosting scripts are written
-but have not been run, so the web app is not hosted yet.
+For farmers in north India who grow mustard or potato and prefer a Hindi voice note to reading a forecast.
 
-## How to try it
+Each field is registered once with its crop and growth stage. Every evening at 17:00 Paala checks the
+forecast for that field and, if frost is likely, makes a Hindi voice note with advice for that crop and
+stage. The farmer taps what they did (Irrigated, Covered or Skipped), and the next morning Paala asks
+if the crop was damaged.
+
+**How it reaches farmers.** A village volunteer registers the fields on one phone, opens tonight's
+alert, and forwards the Hindi voice note to the farmers' WhatsApp group with the Share on WhatsApp
+button. Paala asks for no phone numbers and sends no SMS or WhatsApp messages itself.
+
+## Try it in 30 seconds
+
+1. Open https://master.db4ml7uvfcm9i.amplifyapp.com and tap **Open app**.
+2. Register a field: **Mustard**, stage **Flowering**.
+3. Tap **Replay a real frost night** (real weather from 16 Jan 2023, labelled REPLAY).
+4. Wait a few seconds, then play the Hindi voice note.
+
+Built for Winter Hacks (Dec 17-20, 2026). The app is hosted on AWS Amplify and the backend runs on AWS
+in ap-south-1 (Mumbai) as the stack `paala`. The full loop (score, alert, Polly voice note, reply,
+reminder, morning check) was run live on AWS using a replay of 16 Jan 2023. **The nightly 17:00 run
+has not yet fired on a real frost night.** The unit tests fake every AWS call.
+
+## More ways to try it
 
 1. **Without AWS:** follow "Run locally" below, then open `http://localhost:5173/#/demo`. It steps
    through one frost night with sample data.
-2. **Against the deployed API:** set `VITE_API_URL` to the stack's `ApiUrl` output (see `DEPLOY.md`),
-   run the app, register a field (crop and stage, optional district) and keep the token it shows once.
-3. **See a frost night:** on the field screen tap "Replay a real frost night". The alert appears in a
-   few seconds with a REPLAY label. Play the Hindi voice note, then tap Irrigated, Covered or Skipped.
-   Each field gets 3 replays a day, and a replay never overwrites a real alert.
+2. **Your own build against the deployed API:** set `VITE_API_URL` to the stack's `ApiUrl` output (see `DEPLOY.md`).
+3. **Replays:** each field gets 3 replays a day, and a replay never overwrites a real alert.
 4. **Reminder and morning check:** a replay uses short waits (reminder after 15 min, morning step at
    35 min) so you can see them. Real nights use 21:00 and 06:30.
 
@@ -57,7 +68,7 @@ was run and were not changed afterwards. Details are in `NOTES.md`.
 | Polly (hi-IN, neural) | Turns the advice into a Hindi voice note |
 | S3 | Voice notes, private, deleted after 7 days |
 | API Gateway | The app talks to the backend through it |
-| Amplify Hosting | Hosts the React app (script written, not run yet) |
+| Amplify Hosting | Hosts the React app |
 
 Region: `ap-south-1`. Weather: Open-Meteo forecast and historical APIs.
 Stack name `paala`, defined in `template.yaml`; the workflow is `statemachine/frost_alert.asl.json`.
@@ -100,9 +111,9 @@ How to read it:
 
 | Crop and stage | Advice | Source | Status |
 |---|---|---|---|
-| Mustard: seedling, vegetative, pod | Light irrigation on frost nights | [Krishi Jagran, PAU advisory](https://www.krishijagran.com/agriculture-world/pau-issues-advisory-for-farmers-warns-against-upcoming-cold-wave-week/) | Source given. The PAU text is about crops in general, so check it for the pod stage |
+| Mustard: seedling, vegetative, pod | Light irrigation on frost nights | [PAU advisory (via Krishi Jagran)](https://www.krishijagran.com/agriculture-world/pau-issues-advisory-for-farmers-warns-against-upcoming-cold-wave-week/) | Source given. The PAU text is about crops in general, so check it for the pod stage |
 | Mustard: flowering | Do not irrigate | Same PAU advisory | Source given |
-| Potato: all four stages | Furrow irrigation | ICAR, Indian Farming, "Frosting Effect on Potato and its management" (candidate, from the abstract only) | **TO VERIFY**: full text not read |
+| Potato: all four stages | Furrow irrigation, worded as reported | [ICAR Indian Farming, CPRI scientists (2014)](https://epubs.icar.org.in/index.php/IndFarm/article/view/49947) | Source given. Wording follows the abstract only (furrow irrigation has been reported to prevent frost damage in potato to a large extent); the full text was not read |
 
 No smoke advice is given because no source covers it.
 The Hindi text is a first draft and needs a native speaker.

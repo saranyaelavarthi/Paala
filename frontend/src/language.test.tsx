@@ -15,7 +15,7 @@ import MorningPage from './pages/Morning'
 
 // Names that stay in Latin script in the Hindi screens (service and organisation names).
 const KEEP = new Set(['AWS', 'EventBridge', 'Scheduler', 'Lambda', 'Step', 'Functions', 'DynamoDB', 'Polly', 'S3', 'API', 'Gateway', 'Amplify',
-  'Open', 'Meteo', 'PAU', 'SMS', 'WhatsApp', 'Down', 'To', 'Earth', 'English', 'ap', 'south'])
+  'Open', 'Meteo', 'PAU', 'ICAR', 'CPRI', 'SMS', 'WhatsApp', 'Down', 'To', 'Earth', 'English', 'ap', 'south'])
 
 function visibleStrings(root: HTMLElement): string[] {
   const out: string[] = []

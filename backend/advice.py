@@ -15,6 +15,20 @@ DEFAULT_RULES = Path(__file__).resolve().parent / "rules" / "advice.csv"
 REQUIRED_COLUMNS = ["crop", "stage", "advice_hi", "advice_en", "source_url"]
 UNVERIFIED_MARK = "TO VERIFY"
 
+# Short names for the sources, so screens and share text do not show long links.
+# The full URL stays the link target.
+SOURCE_LABELS = {
+    "https://www.krishijagran.com/agriculture-world/pau-issues-advisory-for-farmers-warns-against-upcoming-cold-wave-week/":
+        "PAU advisory (via Krishi Jagran)",
+    "https://epubs.icar.org.in/index.php/IndFarm/article/view/49947":
+        "ICAR Indian Farming, CPRI scientists (2014)",
+}
+
+
+def source_label(url):
+    """Readable name for a source URL; falls back to the text itself."""
+    return SOURCE_LABELS.get((url or "").strip(), (url or "").strip())
+
 
 class AdviceNotFound(KeyError):
     pass

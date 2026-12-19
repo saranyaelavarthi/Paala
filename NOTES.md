@@ -1,3 +1,11 @@
+# Summary (Dec 19 2026)
+
+1. Sources show a short label everywhere (alert, landing cards, share text); the full URL is only the link target. Potato `source_url` is now the ICAR Indian Farming link (CPRI scientists, 2014), wording unchanged and hedged as the abstract. The "to verify" chip is gone.
+2. Alert screen: Share on WhatsApp is the main button, with "Forward this to your village group" under it.
+3. App screens share a night-sky header band. Open Graph and Twitter tags added; no og image (Pillow is not installed).
+4. README top, WRITEUP and VIDEO.md rewritten for the live Amplify link. advice.csv changed, so the stack needs a deploy (changeset only, awaiting "deploy").
+5. Checked: `tsc --noEmit` and backend tests. Frontend tests and vite build cannot start on this PC.
+
 # Summary (Dec 18 2026)
 
 1. Landing page says Paala is deployed in ap-south-1 and states what was run live (the replay loop only).

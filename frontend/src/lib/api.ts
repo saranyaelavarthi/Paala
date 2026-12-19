@@ -1,4 +1,5 @@
 import type { SavedField } from './store'
+import { ICAR_URL, PAU_URL, sourceLabel } from './sources'
 
 export type Alert = {
   risk: { score: number; level: 'high' | 'medium' | 'low' }
@@ -34,12 +35,12 @@ const MOCK_ADVICE: Record<string, { hi: string; en: string; src: string }> = {
   'mustard/flowering': {
     hi: 'आज रात पाला पड़ने की संभावना है। फूल वाली सरसों में सिंचाई न करें।',
     en: 'Frost is likely tonight. Do not irrigate the flowering crop.',
-    src: 'https://www.krishijagran.com/agriculture-world/pau-issues-advisory-for-farmers-warns-against-upcoming-cold-wave-week/',
+    src: PAU_URL,
   },
   'potato/tuber_bulking': {
     hi: 'आज रात पाला पड़ने की संभावना है। आलू में कूँड़ (नाली) से सिंचाई करने पर पाले का नुकसान काफ़ी हद तक रुकता है, ऐसा बताया गया है।',
     en: 'Frost is likely tonight. Furrow irrigation has been reported to prevent frost damage in potato to a large extent.',
-    src: 'source: TO VERIFY',
+    src: ICAR_URL,
   },
 
 }
@@ -83,7 +84,7 @@ function mockTonight(f: SavedField): TonightResponse {
       status: reply ? 'replied' : 'sent',
       reply,
     },
-    share: { text: `${a.hi}\n${a.en}`, whatsapp_url: `https://wa.me/?text=${encodeURIComponent(a.hi)}` },
+    share: { text: `${a.hi}\n${a.en}\nस्रोत / Source: ${sourceLabel(a.src, 'en')}\n${a.src}`, whatsapp_url: `https://wa.me/?text=${encodeURIComponent(a.hi)}` },
   }
 }
 

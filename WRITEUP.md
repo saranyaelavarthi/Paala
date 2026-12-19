@@ -21,7 +21,7 @@ a forecast. Only those two crops are covered.
 5. With no reply by 21:00, Paala sends a reminder. At 06:30 it asks whether the crop was damaged.
 
 All advice text comes from one table (`rules/advice.csv`), with a source for each row. Paala does not
-write advice of its own. Potato advice has a source still marked TO VERIFY.
+write advice of its own. Mustard rows cite a PAU advisory (via Krishi Jagran). Potato rows cite an ICAR Indian Farming article by CPRI scientists (2014), and the wording stays as hedged as its abstract.
 
 ## How it uses AWS (ap-south-1, Mumbai)
 
@@ -31,7 +31,7 @@ write advice of its own. Potato advice has a source still marked TO VERIFY.
   reminder, then waits until 06:30. A Lambda cannot wait that long.
 - Polly (hi-IN) makes the voice note, stored in S3 and shared by an expiring link.
 - DynamoDB holds fields and alerts. Only a hash of the secret token is stored.
-- API Gateway fronts the backend. Amplify hosting is planned; its script has not been run.
+- API Gateway fronts the backend. Amplify hosts the web app at https://master.db4ml7uvfcm9i.amplifyapp.com.
 
 ## Replay results and limits
 
@@ -54,9 +54,9 @@ that needs a native speaker.
 
 ## What is next
 
-- Check the potato source and the mustard pod advice against full texts.
+- Read the full potato article, and check the mustard pod advice against a full text.
 - Have a native Hindi speaker review the text and voice notes.
 - Compare against station observations and archived forecasts.
-- Host the app and let the 17:00 schedule run through a real frost night.
+- Let the 17:00 schedule run through a real frost night.
 - Push alerts. Today the app fetches them when opened.
 

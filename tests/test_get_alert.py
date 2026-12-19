@@ -64,6 +64,8 @@ def test_share_text_and_whatsapp_link(stored):
     assert "फूल वाली सरसों में सिंचाई न करें।" in text
     assert "Do not irrigate the flowering crop." in text
     assert "अधिक / high" in text and "source: TO VERIFY" in text
+    assert "https://" not in text  # not a link, so no long URL in the text
+
     url = urlparse(body["share"]["whatsapp_url"])
     assert url.scheme == "https" and url.netloc == "wa.me" and url.path == "/"  # no phone number
     assert parse_qs(url.query)["text"] == [text]
@@ -85,3 +87,11 @@ def test_wrong_token(stored):
 
 def test_unknown_field(stored):
     assert get_alert.handler(event(field_id="other"), None, now=EVENING)["statusCode"] == 403
+
+
+def test_share_text_shows_label_and_link_on_own_line():
+    alert = {"score": {"level": "high"}, "alert_date": "2023-01-16", "advice_hi": "h", "advice_en": "e",
+             "source_url": "https://epubs.icar.org.in/index.php/IndFarm/article/view/49947"}
+    lines = get_alert.share_text(alert).split("\n")
+    assert "स्रोत / Source: ICAR Indian Farming, CPRI scientists (2014)" in lines
+    assert lines[-1] == alert["source_url"]

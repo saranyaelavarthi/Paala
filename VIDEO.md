@@ -1,29 +1,76 @@
 # Demo video script (2 min 50 s)
 
-Total 170 s. The brief gave no separate time for the replay step, so the replay tap sits at the
-start of the 35 s voice-note part (about 10 s replay, 25 s voice note). Say "replay" out loud and
-keep the REPLAY label in view the whole time.
+Total 170 s in four parts: 0:00-0:20, 0:20-1:30, 1:30-2:20, 2:20-2:50.
 
-Before recording: open the app on a phone (or phone-sized window) with a fresh field, have the AWS
-console open in ap-south-1 with four tabs ready (Step Functions, S3, DynamoDB, EventBridge Scheduler),
-and use the Hindi screens. Do not show tokens, demo links or account IDs.
+Before recording:
+- Open https://master.db4ml7uvfcm9i.amplifyapp.com on a phone (or a phone-sized window). Use the Hindi screens.
+- Use a **fresh field**. A field allows 3 replays a day, so do not use one that already has takes on it.
+- Have the AWS console open in ap-south-1 with five tabs ready: EventBridge Scheduler, Step Functions, S3, DynamoDB, Amplify.
+- Do not show tokens, private links or the account ID.
+- The Hindi text and voice note are a first draft. Have a native speaker check `HINDI_REVIEW.md` before you publish.
 
-| Time | Part | On screen | Spoken line |
-|---|---|---|---|
-| 0:00-0:20 | Problem (20 s) | Photo or title card: frost on a mustard field. Then the plain title "Paala". | "Frost can wipe out a mustard or potato crop in one night. Farmers often get a general weather warning too late, or not in a form they can act on. Paala tells a farmer what to do for their own field, in Hindi, by voice." |
-| 0:20-0:35 | Landing page (15 s) | Landing page hero: dusk-to-dawn animation. Scroll to the notification cards, then to the "Built on AWS" and Limits sections. | "This is Paala. It runs on AWS in Mumbai. Every piece of advice comes from a source table, never invented. The limits are written on the page." |
-| 0:35-1:00 | Register a field on phone (25 s) | Phone view, Hindi. Pick crop (mustard), stage (flowering), optional district, tap register. Show the token screen briefly (blur or do not linger). | "A farmer registers a field once: crop and growth stage. No phone number is asked for. The app keeps a secret token on the phone, and the server keeps only its hash." |
-| 1:00-1:35 | Replay and Hindi voice note (35 s) | Tap "Replay a real frost night". Show the REPLAY badge and the line "Real weather from 16 Jan 2023. Not tonight's forecast." Alert card appears: risk Medium (68/100). Press play on the Hindi voice note. | "I can't make frost happen on demand, so this is a replay of real weather from 16 January 2023, and it is labelled that way. The score is 68, medium. This is the voice note. It says: on that night the advice would have been not to irrigate the flowering mustard." |
-| 1:35-1:45 | Tap Covered (10 s) | Tap "Covered". Show the confirmation. | "The farmer taps what they did: irrigated, covered, or skipped." |
-| 1:45-2:25 | Show AWS (40 s) | 1. Step Functions: the execution graph, SendAlert done, waiting steps (about 10 s). 2. S3: the mp3 in the audio bucket (about 10 s). 3. DynamoDB: the field and alert items, with the reply saved (about 10 s). 4. EventBridge Scheduler: the 17:00 Asia/Kolkata schedule (about 10 s). | "Behind the app: Step Functions runs one workflow per field per night. It waits for the reply, sends a reminder at 21:00 if there is none, then waits for the 06:30 morning check. Polly made this mp3, stored in S3. DynamoDB holds the field and the alert. And EventBridge starts the check at 17:00 every day." |
-| 2:25-2:45 | Replay table and honesty notes (20 s) | Replay table on the landing page (Jalandhar, Hanumangarh, Bharatpur). Highlight the "window nights with no warning" column and the limits text. | "We checked the score against January 2023 news reports. It warned when the frost began, then went quiet on 19 to 21 January. We can't tell if those were misses. There is no station data, and we did not change the thresholds after seeing the results. The 17:00 run has not yet fired on a real frost night." |
-| 2:45-2:50 | Close (5 s) | Title card: "Paala" and the repository or site name. | "Paala: a frost warning a farmer can hear and act on." |
+## 0:00-0:20 The farmer and the frost night (20 s)
+
+**On screen:** a photo or title card of frost on a mustard field (0:00-0:08). Then a split card with two lines: "Mustard, flowering: do NOT irrigate" and "Potato: irrigate (furrow)" (0:08-0:16). Then the plain title "Paala" (0:16-0:20).
+
+**Say:**
+"On one frost night, a farmer needs to know what to do for their own crop. The right action depends on the crop and its stage. Flowering mustard should not be irrigated, but potato can be irrigated on the same night. A general weather warning does not tell them that. Paala does, in Hindi, by voice."
+
+## 0:20-1:30 The live site on a phone (70 s)
+
+**0:20-0:30 Open the site.**
+On screen: the landing page on the phone, hero night scene for a moment, then tap **Open app**.
+Say: "This is Paala, live on the web. A village volunteer uses it on one phone for many farmers."
+
+**0:30-0:50 Register.**
+On screen: tap Add field. Pick Mustard, stage Flowering, optional district, tap Register. Show the private link screen for a second, do not linger.
+Say: "I register a field once: crop and growth stage. No phone number is asked for. The phone keeps a secret token, and the server keeps only a hash of it."
+
+**0:50-1:10 Replay and the voice note.**
+On screen: tap **Replay a real frost night**. Hold on the alert when it appears: the REPLAY badge, the line "Real weather from 16 Jan 2023. Not tonight's forecast", risk Medium. Press play on the Hindi voice note.
+Say: "I cannot make frost happen on demand, so this is a replay of real weather from 16 January 2023. It is labelled REPLAY everywhere. The risk is medium. Here is the Hindi voice note. It tells the farmer not to irrigate the flowering mustard."
+(Let the voice note play for about 8 seconds. It is the proof.)
+
+**1:10-1:20 Tap a reply.**
+On screen: tap **Covered**. Show "You replied: Covered".
+Say: "The farmer taps what they did: irrigated, covered, or skipped."
+
+**1:20-1:30 Share.**
+On screen: tap **Share on WhatsApp**. Show the WhatsApp share screen with the Hindi text and the short source name. Go back.
+Say: "And the volunteer forwards this to the village WhatsApp group. Paala itself never sends WhatsApp messages or SMS."
+
+## 1:30-2:20 AWS console proof (50 s)
+
+**1:30-1:40 EventBridge.**
+On screen: EventBridge Scheduler, the Paala schedule: cron at 17:00, time zone Asia/Kolkata, state ENABLED.
+Say: "Every day at 17:00 India time, EventBridge starts the frost check."
+
+**1:40-1:55 Step Functions.**
+On screen: the execution of this replay, graph view. SendAlert green, then the waiting state for the reminder.
+Say: "Each field gets one Step Functions run per night. This is the run for the replay I just tapped. It sent the alert, and now it is waiting for the reply, then the reminder, then the morning check. A Lambda cannot wait that long, so Step Functions does."
+(For a replay the waits are short: 15 minutes for the reminder, 35 for the morning step. Real nights use 21:00 and 06:30. Do not say they already ran if they have not.)
+
+**1:55-2:03 S3.**
+On screen: the audio bucket, the mp3 for this field. Do not open the link.
+Say: "Polly made this Hindi voice note. It is stored in S3, private, and deleted after seven days."
+
+**2:03-2:12 DynamoDB.**
+On screen: the alerts table, the item for this field with the reply "covered". Do not show the token hash.
+Say: "DynamoDB holds the field and the alert, with the reply saved. No phone numbers."
+
+**2:12-2:20 Amplify.**
+On screen: the Amplify app, the master branch, the deployed build, the live URL.
+Say: "And Amplify hosts the web app you saw at the start."
+
+## 2:20-2:50 Replay results, limits and close (30 s)
+
+**On screen:** the replay section of the landing page: the three district charts. Point at the nights with no warning (19-21 Jan). Then the Limits section. End on the title card "Paala" with the live link.
+
+**Say:**
+"We checked the score against January 2023 news reports. It warned when the frost began, then went quiet on 19 to 21 January. We cannot tell if those were misses, because there is no station data. We did not change the thresholds. The 17:00 run has not yet fired on a real frost night, and the Hindi needs a native speaker. Paala: a frost warning a farmer can hear and act on."
 
 ## Checks before you record
 
-- The replay has 3 uses per field per day. Use a fresh field so you are not locked out mid-take.
-- The reminder and morning step of a replay fire after 15 and 35 minutes. Show the graph with those
-  states waiting, or record a second take later. Do not say they already ran if they have not.
-- The Hindi voice note and Hindi text are a first draft. Have a native speaker check `HINDI_REVIEW.md`
-  before you publish the video.
-- Do not say Amplify hosts the app unless you have deployed it.
+- Say "replay" out loud and keep the REPLAY label in view the whole time.
+- Time it: each spoken block is written to fit its slot at a normal pace (about 2.5 words a second). Read it aloud once and trim if you run long.
+- Do not claim a real frost night has been handled. Only the replay has run.

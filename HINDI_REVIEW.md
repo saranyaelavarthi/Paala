@@ -12,7 +12,7 @@ Things to check in particular: farming words (कूँड़, सिंचा�
 |---|---|---|---|---|
 | mustard seedling, mustard vegetative, mustard pod | आज रात पाला पड़ने की संभावना है। शाम को हल्की सिंचाई करें, नम मिट्टी फसल को गर्म रखती है। | Frost is likely tonight. Give a light irrigation this evening; moist soil keeps the crop warmer. | https://www.krishijagran.com/agriculture-world/pau-issues-advisory-for-farmers-warns-against-upcoming-cold-wave-week/ | |
 | mustard flowering | आज रात पाला पड़ने की संभावना है। फूल वाली सरसों में सिंचाई न करें। | Frost is likely tonight. Do not irrigate the flowering crop. | https://www.krishijagran.com/agriculture-world/pau-issues-advisory-for-farmers-warns-against-upcoming-cold-wave-week/ | |
-| potato emergence, potato vegetative, potato tuber_bulking, potato maturity | आज रात पाला पड़ने की संभावना है। आलू में कूँड़ (नाली) से सिंचाई करने पर पाले का नुकसान काफ़ी हद तक रुकता है, ऐसा बताया गया है। | Frost is likely tonight. Furrow irrigation has been reported to prevent frost damage in potato to a large extent. | https://epubs.icar.org.in/index.php/IndFarm/article/view/49947 (to verify) | |
+| potato emergence, potato vegetative, potato tuber_bulking, potato maturity | आज रात पाला पड़ने की संभावना है। आलू में कूँड़ (नाली) से सिंचाई करने पर पाले का नुकसान काफ़ी हद तक रुकता है, ऐसा बताया गया है। | Frost is likely tonight. Furrow irrigation has been reported to prevent frost damage in potato to a large extent. | https://epubs.icar.org.in/index.php/IndFarm/article/view/49947 | |
 
 ## 2. Voice-note and alert templates (backend)
 
@@ -56,6 +56,9 @@ Note: the share text is bilingual on purpose (Hindi / English). "खतरा" m
 | copy | लिंक कॉपी करें | Copy link | |
 | copied | कॉपी हो गया | Copied | |
 | whatsapp | WhatsApp पर भेजें | Share on WhatsApp | |
+| whatsappHint | इसे अपने गाँव के ग्रुप में भेजें | Forward this to your village group | |
+| source label: PAU | PAU सलाह (कृषि जागरण के ज़रिए) | PAU advisory (via Krishi Jagran) | |
+| source label: ICAR | ICAR इंडियन फ़ार्मिंग, CPRI वैज्ञानिक (2014) | ICAR Indian Farming, CPRI scientists (2014) | |
 | openField | आज रात देखें | See tonight | |
 | tonight | आज रात | Tonight | |
 | loading | लोड हो रहा है… | Loading… | |
@@ -136,7 +139,7 @@ Note: the share text is bilingual on purpose (Hindi / English). "खतरा" m
 | lpOppMustardAdvice | सिंचाई न करें। | Do not irrigate. | |
 | lpOppPotato | आलू | Potato | |
 | lpOppPotatoAdvice | बताया गया है कि कूँड़ में सिंचाई करने से पाले का नुकसान रुकता है। | Furrow irrigation has been reported to prevent frost damage. | |
-| lpOppNote | सलाह सिर्फ़ हमारी सलाह-तालिका से आती है। सरसों की पंक्तियों में PAU बुलेटिन का हवाला है; आलू की पंक्तियों का स्रोत अभी “जाँचना बाकी” है। | Advice comes only from our advice table. Mustard rows cite a PAU bulletin; potato rows still have their source marked “to verify”. | |
+| lpOppNote | सलाह सिर्फ़ हमारी सलाह-तालिका से आती है। हर पंक्ति में उसका स्रोत दिया है। | Advice comes only from our advice table. Each row cites its source. | |
 | lpMegTitle | पाला और मेघदूत | Paala and Meghdoot | |
 | lpMeg | मेघदूत देश का कृषि-मौसम सलाह ऐप है, जिसकी सलाह ज़िले के स्तर पर होती है। पाला एक ही छोटा काम करता है: एक दर्ज खेत के लिए पाले का स्कोर, उसकी फ़सल और अवस्था की सलाह, हिंदी आवाज़ में संदेश, किसान का जवाब, याद दिलाना और सुबह की जाँच। यह मेघदूत की जगह नहीं लेता। (हमने दोनों की तुलना असली खेतों पर नहीं की है।) | Meghdoot is the national agro-weather advisory app, with advice at district level. Paala does one narrow job: a frost score for one registered field, advice for its crop and stage, a Hindi voice note, a reply from the farmer, a reminder and a morning check. It does not replace Meghdoot. (We have not compared the two on real farms.) | |
 | lpReplayTitle | रीप्ले: जनवरी 2023 | Replay: January 2023 | |

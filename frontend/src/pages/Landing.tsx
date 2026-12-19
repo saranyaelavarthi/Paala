@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import Hero from '../Hero'
 import { LangToggle } from '../components'
 import { CROPS, DISTRICTS, useLang } from '../lib/i18n'
+import { ICAR_URL, PAU_URL, sourceLabel } from '../lib/sources'
 import Reveal from '../landing/Reveal'
 import ReplayChart, { ChartLegend, type Night } from '../landing/ReplayChart'
 import Timeline from '../landing/Timeline'
@@ -109,13 +110,16 @@ function Stars() {
   )
 }
 
-function Verdict({ plant, verdict, icon, label, note, source, sourceTone }: { plant: React.ReactNode; verdict: string; icon: React.ReactNode; label: string; note?: string; source: string; sourceTone: 'ok' | 'warn' }) {
+function Verdict({ plant, verdict, icon, label, note, sourceUrl }: { plant: React.ReactNode; verdict: string; icon: React.ReactNode; label: string; note?: string; sourceUrl: string }) {
+  const { t, lang } = useLang()
   return (
     <article className="flex flex-col gap-4 rounded-3xl bg-white p-6 text-night shadow-xl sm:p-8">
       <div className="flex items-center gap-4">{plant}<h3 className="text-xl font-semibold leading-snug sm:text-2xl">{label}</h3></div>
       <p className="flex items-center gap-3 text-3xl font-extrabold leading-tight sm:text-4xl">{icon}{verdict}</p>
       {note && <p className="text-base text-slate-700">{note}</p>}
-      <p className="mt-auto"><span className={`inline-block rounded-full px-3 py-1 text-sm font-semibold ${sourceTone === 'ok' ? 'bg-emerald-100 text-emerald-900' : 'bg-amber-100 text-amber-900'}`}>{source}</span></p>
+      <p className="mt-auto">
+        <a href={sourceUrl} target="_blank" rel="noreferrer" className="inline-block rounded-full bg-emerald-100 px-3 py-1 text-sm font-semibold text-emerald-900 underline">{t('source')}: {sourceLabel(sourceUrl, lang)}</a>
+      </p>
     </article>
   )
 }
@@ -148,8 +152,8 @@ export default function Landing() {
 
       <Section n={1} title={t('lpOppTitle')}>
         <div className="grid gap-6 md:grid-cols-2">
-          <Verdict plant={<MustardPlant />} label={t('lpOppMustard')} verdict={t('lpOppMustardVerdict')} icon={<NoIrrigateIcon />} source={t('lpSrcMustard')} sourceTone="ok" />
-          <Verdict plant={<PotatoPlant />} label={t('lpOppPotato')} verdict={t('lpOppPotatoVerdict')} icon={<IrrigateIcon />} note={t('lpOppPotatoAdvice')} source={t('lpSrcPotato')} sourceTone="warn" />
+          <Verdict plant={<MustardPlant />} label={t('lpOppMustard')} verdict={t('lpOppMustardVerdict')} icon={<NoIrrigateIcon />} sourceUrl={PAU_URL} />
+          <Verdict plant={<PotatoPlant />} label={t('lpOppPotato')} verdict={t('lpOppPotatoVerdict')} icon={<IrrigateIcon />} note={t('lpOppPotatoAdvice')} sourceUrl={ICAR_URL} />
         </div>
         <p className="max-w-3xl text-base text-slate-100 sm:text-lg">{t('lpOppNote')}</p>
       </Section>

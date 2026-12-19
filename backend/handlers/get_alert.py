@@ -11,6 +11,7 @@ import os
 import urllib.parse
 from datetime import datetime, timedelta, timezone
 
+from advice import source_label
 from handlers.common import alerts_table, authorize, client, from_dynamo, response, valid_id
 from weather import IST
 
@@ -35,8 +36,11 @@ def share_text(alert):
         f"खतरा / Risk: {LEVEL_HI.get(level, level)} / {level}",
         alert["advice_hi"],
         alert["advice_en"],
-        f"स्रोत / Source: {alert.get('source_url') or 'not given'}",
+        f"स्रोत / Source: {source_label(alert.get('source_url')) or 'not given'}",
     ]
+    url = alert.get("source_url") or ""
+    if url.startswith("http"):
+        lines.append(url)  # plain text has no hidden link target, so the link goes on its own line
     return "\n".join(lines)
 
 
@@ -73,6 +77,7 @@ def handler(event, context, now=None):
             "advice_hi": alert["advice_hi"],
             "advice_en": alert["advice_en"],
             "source_url": alert.get("source_url", ""),
+            "source_label": source_label(alert.get("source_url", "")),
             "advice_verified": alert.get("advice_verified", False),
             "audio_url": audio_url(alert["audio_key"]),
             "status": alert.get("status"),

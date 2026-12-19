@@ -79,3 +79,16 @@ def test_packaged_copy_matches_repo_rules():
     canonical = (repo / "rules" / "advice.csv").read_bytes().replace(b"\r\n", b"\n")
     packaged = (repo / "backend" / "rules" / "advice.csv").read_bytes().replace(b"\r\n", b"\n")
     assert packaged == canonical, "run: cp rules/advice.csv backend/rules/advice.csv"
+
+
+def test_potato_source_is_icar_and_verified():
+    a = get_advice("potato", "tuber_bulking")
+    assert a.verified and a.source_url == "https://epubs.icar.org.in/index.php/IndFarm/article/view/49947"
+    assert "reported to prevent frost damage in potato to a large extent" in a.advice_en
+
+
+def test_source_labels():
+    from advice import source_label
+    assert source_label(get_advice("mustard", "pod").source_url) == "PAU advisory (via Krishi Jagran)"
+    assert source_label(get_advice("potato", "maturity").source_url) == "ICAR Indian Farming, CPRI scientists (2014)"
+    assert source_label("source: TO VERIFY") == "source: TO VERIFY"

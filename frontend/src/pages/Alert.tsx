@@ -3,6 +3,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { Card, ErrorBox, Loading } from '../components'
 import { ApiError, isMock, getTonight, sendReply, startReplay, type Choice, type TonightResponse } from '../lib/api'
 import { useLang, type Key } from '../lib/i18n'
+import { sourceLabel } from '../lib/sources'
 import { addField, getField, whatsappUrl } from '../lib/store'
 
 const CHOICES: { v: Choice; k: Key }[] = [
@@ -102,11 +103,16 @@ export default function AlertPage() {
             <p className="text-sm text-slate-600">
               {t('source')}:{' '}
               {a.source_url.startsWith('http') ? (
-                <a className="break-all underline" href={a.source_url} target="_blank" rel="noreferrer">{a.source_url}</a>
+                <a className="underline" href={a.source_url} target="_blank" rel="noreferrer">{sourceLabel(a.source_url, lang)}</a>
               ) : a.source_url}
             </p>
             {!a.advice_verified && <p className="text-sm text-amber-900">{t('unverified')}</p>}
-            {data.share && <a className="btn-ghost block text-center" href={data.share.whatsapp_url || whatsappUrl(data.share.text)} target="_blank" rel="noreferrer">{t('whatsapp')}</a>}
+            {data.share && (
+              <div className="space-y-1">
+                <a className="btn block bg-green-700 text-center text-white" href={data.share.whatsapp_url || whatsappUrl(data.share.text)} target="_blank" rel="noreferrer">{t('whatsapp')}</a>
+                <p className="text-center text-base text-slate-700">{t('whatsappHint')}</p>
+              </div>
+            )}
           </Card>
           <Card>
             {a.reply ? (
