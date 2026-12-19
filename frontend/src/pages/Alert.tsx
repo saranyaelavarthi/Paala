@@ -133,7 +133,7 @@ export default function AlertPage() {
               <p role="status" className="text-lg">{t('replied')} <b>{t(a.reply as Key)}</b></p>
             ) : (
               <>
-                <p className="text-lg font-semibold">{t('whatDidYouDo')}</p>
+                <p className="text-lg font-semibold">{t(a.replay ? 'whatDidYouDoReplay' : 'whatDidYouDo')}</p>
                 {CHOICES.map((c) => (
                   <button key={c.v} className="btn-primary" disabled={busy} onClick={() => reply(c.v)}>{t(c.k)}</button>
                 ))}

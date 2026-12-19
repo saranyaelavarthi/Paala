@@ -147,6 +147,7 @@ export default function Landing() {
         <Stars />
         <Section n={0} title={t('lpProblemTitle')}>
           <p className="max-w-3xl text-xl leading-relaxed sm:text-2xl">{t('lpProblem')}</p>
+          <p className="max-w-3xl text-lg leading-relaxed text-slate-100 sm:text-xl">{t('lpRoles')}</p>
         </Section>
       </div>
 

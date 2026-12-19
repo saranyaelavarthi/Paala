@@ -37,6 +37,7 @@ export default function MorningPage() {
           </>
         ) : (
           <>
+            <p className="text-slate-600">{t('morningAsk')}</p>
             <p className="text-xl">{t('morningQ')}</p>
             {err && <ErrorBox message={err} />}
             <button className="btn-primary" disabled={busy} onClick={() => answer('yes')}>{t('yes')}</button>

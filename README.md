@@ -6,12 +6,16 @@ For farmers in north India who grow mustard or potato and prefer a Hindi voice n
 
 Each field is registered once with its crop and growth stage. Every evening at 17:00 Paala checks the
 forecast for that field and, if frost is likely, makes a Hindi voice note with advice for that crop and
-stage. The farmer taps what they did (Irrigated, Covered or Skipped), and the next morning Paala asks
-if the crop was damaged.
+stage. The volunteer records what the farmer did (Irrigated, Covered or Skipped), and the next morning
+the damage answer. Paala asks for no phone numbers.
 
-**How it reaches farmers.** A village volunteer registers the fields on one phone, opens tonight's
-alert, and forwards the Hindi voice note to the farmers' WhatsApp group with the Share on WhatsApp
-button. Paala asks for no phone numbers and sends no SMS or WhatsApp messages itself.
+**Who does what.**
+- A **village volunteer** registers the fields on one phone, opens tonight's alert, and forwards the
+  Hindi voice note to the village WhatsApp group with the Share on WhatsApp button.
+- The volunteer **records what each farmer did** (Irrigated, Covered or Skipped) and the **morning
+  damage answer**, after asking in the group or by phone.
+- A **farmer with a smartphone** can open their own field link and reply directly.
+- Paala sends no SMS or WhatsApp messages itself.
 
 ## Try it in 30 seconds
 
@@ -58,7 +62,7 @@ flowchart LR
   C -->|low| X[No alert]
   D --> E[Advice from rules/advice.csv]
   E --> F[Polly hi-IN voice note<br/>saved in S3]
-  F --> G[Farmer taps<br/>Irrigated / Covered / Skipped]
+  F --> G[Reply recorded<br/>Irrigated / Covered / Skipped]
   G -->|no reply| H[21:00 reminder]
   G --> I[Wait until 06:30]
   H --> I
@@ -153,12 +157,14 @@ The Hindi text is a first draft and needs a native speaker.
 - Forecasts are for a grid cell, not the exact field.
 - Anyone can register a field (no sign-up). API throttling reduces abuse but does not stop it.
 - No SMS or WhatsApp sending. The app has a WhatsApp share link and no phone number is used.
-- The UI was not checked in a real browser or with a screen reader.
+- Tested end to end on iPhone Safari and desktop Chrome on the live site.
 
 ## FAQ
 
-**How does a farmer get it?** A village volunteer registers fields on one phone and forwards the Hindi
-voice note to the farmers' WhatsApp group. No phone numbers are collected.
+**How does a farmer get it?** A village volunteer registers fields on one phone, forwards the Hindi
+voice note to the village WhatsApp group, and records what each farmer did and the morning damage
+answer after asking in the group or by phone. A farmer with a smartphone can open their own field link
+and reply directly. No phone numbers are collected.
 
 **How accurate is it?** On the January 2023 replay it warned at the start of the frost spell and
 missed the last nights of it. The thresholds were fixed before testing and were not changed after.

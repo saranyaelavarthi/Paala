@@ -33,7 +33,7 @@ Say: "I cannot make frost happen on demand, so this is a replay of real weather 
 
 **1:10-1:20 Tap a reply.**
 On screen: tap **Covered**. Show "You replied: Covered".
-Say: "The farmer taps what they did: irrigated, covered, or skipped."
+Say: "The volunteer records what the farmer did."
 
 **1:20-1:30 Share.**
 On screen: tap **Share on WhatsApp**. Show the WhatsApp share screen with the Hindi text and the short source name. Go back.

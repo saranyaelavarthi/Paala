@@ -80,18 +80,23 @@ Note: the share text is bilingual on purpose (Hindi / English). "खतरा" m
 | source | स्रोत | Source | |
 | unverified | यह सलाह अभी जाँची नहीं गई है। | This advice is not verified yet. | |
 | listen | आवाज़ में सुनें | Listen | |
-| whatDidYouDo | आपने क्या किया? | What did you do? | |
+| whatDidYouDo | किसान ने आज रात क्या किया? | What did the farmer do tonight? |  |
 | irrigated | सिंचाई की | Irrigated | |
 | covered | ढका | Covered | |
 | skipped | कुछ नहीं किया | Skipped | |
-| replied | आपका जवाब दर्ज हो गया: | Your reply is saved: | |
+| replied | जवाब दर्ज हो गया: | The reply is saved: |  |
 | closed | जवाब की समय सीमा ख़त्म हो गई। | The reply window has closed. | |
 | morning | सुबह की जाँच | Morning check | |
-| morningQ | क्या फ़सल को पाले से नुकसान दिखा? | Do you see frost damage on the crop? | |
+| morningQ | क्या किसान को फ़सल में पाले का नुकसान दिखा? | Does the farmer see frost damage on the crop? |  |
+| whatDidYouDoReplay | किसान ने उस रात क्या किया? | What did the farmer do that night? | PAST |
+| morningAsk | किसान से ग्रुप में या फ़ोन पर पूछें, फिर जवाब दर्ज करें। | Ask the farmer in the group or by phone, then record the answer. |  |
+| tlReply | स्वयंसेवक या किसान जवाब दर्ज करता है | Volunteer or farmer records the reply |  |
+| tlSite | वह ऐप जिसे स्वयंसेवक या किसान खोलता है | The app the volunteer or farmer opens |  |
+| lpRoles | गाँव का स्वयंसेवक खेत दर्ज करता है, हिंदी आवाज़ वाला संदेश गाँव के WhatsApp ग्रुप में भेजता है, और ग्रुप में या फ़ोन पर पूछकर दर्ज करता है कि हर किसान ने क्या किया (सिंचाई की, ढका या कुछ नहीं किया) और सुबह नुकसान का जवाब। स्मार्टफ़ोन वाला किसान अपने खेत का लिंक खोलकर सीधे जवाब दे सकता है। | A village volunteer registers the fields, forwards the Hindi voice note to the village WhatsApp group, and records what each farmer did (Irrigated, Covered or Skipped) and the morning damage answer, after asking in the group or by phone. A farmer with a smartphone can open their own field link and reply directly. |  |
 | yes | हाँ | Yes | |
 | no | नहीं | No | |
 | unsure | पता नहीं | Not sure | |
-| thanks | धन्यवाद। आपका जवाब दर्ज हुआ। | Thank you. Your answer is saved. | |
+| thanks | धन्यवाद। जवाब दर्ज हुआ। | Thank you. The answer is saved. |  |
 | remove | हटाएँ | Remove | |
 | mockBanner | डेमो डेटा | Demo data | |
 | back | वापस | Back | |
@@ -100,7 +105,7 @@ Note: the share text is bilingual on purpose (Hindi / English). "खतरा" m
 | openApp | ऐप खोलें | Open the app | |
 | heroLabel | रात भर खेत पर पाला: शाम 5 बजे से सुबह 6:30 तक | Frost over a field overnight, from 5 pm to 6:30 am | |
 | heroAlert | पाला एप आज रात के मौसम का अनुमान पढ़ता है। ख़तरा अधिक: हिंदी में आवाज़ वाला संदेश जाता है। | Paala reads tonight’s forecast for the field. Risk high: a Hindi voice note goes out. | |
-| heroReply | किसान बताता है: सिंचाई की, ढका या कुछ नहीं किया। | The farmer replies: irrigated, covered or skipped. | |
+| heroReply | स्वयंसेवक जवाब दर्ज करता है: सिंचाई की, ढका या कुछ नहीं किया। | The volunteer records the reply: irrigated, covered or skipped. |  |
 | heroFrost | आधी रात के बाद तापमान पाले की रेखा के पास पहुँचता है। फ़सल पर पाला जमता है। | Past midnight the temperature nears the frost line. Frost forms on the crop. | |
 | heroMorning | सुबह की जाँच: क्या पाले से नुकसान हुआ? | Morning check: did frost damage the crop? | |
 | heroHeadline | पाला पड़ने से पहले, आपकी भाषा में चेतावनी | A frost warning before the frost, in your language | |
@@ -118,9 +123,9 @@ Note: the share text is bilingual on purpose (Hindi / English). "खतरा" m
 | demoT1 | 17:00 चेतावनी | 17:00 Alert | |
 | demoT2 | 19:40 जवाब | 19:40 Reply | |
 | demoT3 | 06:30 सुबह की जाँच | 06:30 Morning check | |
-| demoD1 | शाम 5 बजे की जाँच में रात ठंडी और साफ़ मिलती है। किसान को आवाज़ वाला संदेश मिलता है। | The 17:00 check finds a cold, clear night. The farmer gets a voice note. | |
-| demoD2 | किसान बताता है कि उसने क्या किया। जवाब न आए तो रात 9 बजे याद दिलाया जाता है। | The farmer taps what they did. A reminder is sent at 21:00 if there is no reply. | |
-| demoD3 | अगली सुबह किसान बताता है कि फ़सल में पाले का नुकसान है या नहीं। | Next morning the farmer says whether there is frost damage. | |
+| demoD1 | शाम 5 बजे की जाँच में रात ठंडी और साफ़ मिलती है। आवाज़ वाला संदेश गाँव के ग्रुप में भेजने के लिए तैयार है। | The 17:00 check finds a cold, clear night. A voice note is ready to forward to the village group. |  |
+| demoD2 | स्वयंसेवक दर्ज करता है कि किसान ने क्या किया, या किसान अपने फ़ोन से खुद जवाब देता है। जवाब न आए तो रात 9 बजे याद दिलाया जाता है। | The volunteer records what the farmer did, or the farmer replies from their own phone. A reminder is sent at 21:00 if there is no reply. |  |
+| demoD3 | अगली सुबह स्वयंसेवक दर्ज करता है कि किसान को फ़सल में पाले का नुकसान दिखा या नहीं। | Next morning the volunteer records whether the farmer sees frost damage. |  |
 | demoAdviceHi | आज रात पाला पड़ने की संभावना है। फूल वाली सरसों में सिंचाई न करें। | आज रात पाला पड़ने की संभावना है। फूल वाली सरसों में सिंचाई न करें। | |
 | demoAdviceEn | Frost is likely tonight. Do not irrigate the flowering crop. | Frost is likely tonight. Do not irrigate the flowering crop. | |
 | demoField | सरसों, फूल आना, हनुमानगढ़ | Mustard, flowering, Hanumangarh | |
@@ -152,7 +157,7 @@ Note: the share text is bilingual on purpose (Hindi / English). "खतरा" m
 | lpReplayTitle | रीप्ले: जनवरी 2023 | Replay: January 2023 | |
 | lpLimitDrafts | सलाह की पंक्तियाँ अभी मसौदा हैं। स्रोत और हिंदी शब्दों की जाँच बाकी है। | Advice rows are drafts. Sources and Hindi wording still need checking. | |
 | lpLimitReplay | रीप्ले में समाचार में बताई गई पाले की अवधि ली गई है, मौसम-केंद्र का आँकड़ा नहीं, और मौसम का चिकना किया हुआ ग्रिड। | The replay uses a news-reported frost window, not station data, and a smoothed weather grid. | |
-| lpLimitScope | सिर्फ़ सरसों और आलू। कोई पुश नोटिफ़िकेशन या SMS नहीं: किसान खुद ऐप खोलता है। | Only mustard and potato. No push notification or SMS: the farmer opens the app. | |
+| lpLimitScope | सिर्फ़ सरसों और आलू। कोई पुश नोटिफ़िकेशन या SMS नहीं: कोई ऐप खोलता है (स्वयंसेवक, या स्मार्टफ़ोन वाला किसान)। | Only mustard and potato. No push notification or SMS: someone opens the app (the volunteer, or a farmer with a smartphone). |  |
 | rpFailed | रीप्ले के नतीजे लोड नहीं हो सके। | Replay results could not be loaded. | |
 | rpRegion | रीप्ले तालिका | Replay table | |
 | rpCaption | ज़िले के हिसाब से रीप्ले के नतीजे | Replay results by district | |

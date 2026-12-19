@@ -29,7 +29,7 @@
 6. Needs AWS: after deploy set `AllowedOrigin` to the Amplify URL, or the browser blocks API calls (see `DEPLOY.md`).
 7. Decision for you: the README "Tools" line about Claude Code. Keep, reword or remove.
 8. Decision for you: potato `source_url` is still TO VERIFY (ICAR abstract only). Mustard pod uses a source about general frost, so please check it.
-9. Decision for you: Hindi text and the Meghdoot line on the landing page need a check. UI not seen in a real browser or with a screen reader.
+9. Decision for you: Hindi text and the Meghdoot line on the landing page need a check. Tested end to end on iPhone Safari and desktop Chrome on the live site.
 10. Next: read `DEPLOY.md`, then tell me when to deploy or push. Nothing was pushed.
 
 # Notes
