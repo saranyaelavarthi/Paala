@@ -68,3 +68,7 @@ missed the last nights. Thresholds were fixed before testing.
 
 **Why not Meghdoot?** Meghdoot gives district advisories. Paala covers one field and one crop
 stage, the evening before, and complements it.
+
+## Tools
+
+AI tools used: Claude Code (as a coding assistant in the terminal, which wrote much of the code under my direction) and Claude (for planning, reviews and editing the demo video). I chose the problem and the users, set the rules and safety limits, checked the advice sources and replay data, and tested and deployed the app myself.

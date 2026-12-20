@@ -2,6 +2,8 @@
 
 **Live: https://master.db4ml7uvfcm9i.amplifyapp.com**
 
+**Demo video: https://youtu.be/YMt4gAcjwtI**
+
 For farmers in north India who grow mustard or potato and prefer a Hindi voice note to reading a forecast.
 
 Each field is registered once with its crop and growth stage. Every evening at 17:00 Paala checks the
@@ -203,4 +205,4 @@ Open `http://localhost:5173/#/demo` to step through one frost night. Set `VITE_A
 
 ## Tools
 
-Claude Code was used as a coding assistant; design, data, rules and testing decisions are my own.
+AI tools used: Claude Code (as a coding assistant in the terminal, which wrote much of the code under my direction) and Claude (for planning, reviews and editing the demo video). I chose the problem and the users, set the rules and safety limits, checked the advice sources and replay data, and tested and deployed the app myself.
