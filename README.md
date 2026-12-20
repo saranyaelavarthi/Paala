@@ -205,4 +205,4 @@ Open `http://localhost:5173/#/demo` to step through one frost night. Set `VITE_A
 
 ## Tools
 
-AI tools used: Claude Code (as a coding assistant in the terminal, which wrote much of the code under my direction) and Claude (for planning, reviews and editing the demo video). I chose the problem and the users, set the rules and safety limits, checked the advice sources and replay data, and tested and deployed the app myself.
+AI tools used: Claude Code (as a coding assistant in the terminal) and Claude (for planning, reviews and editing the demo video). I chose the problem and the users, set the rules and safety limits, checked the advice sources and replay data, and tested and deployed the app myself.
